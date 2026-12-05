@@ -1,12 +1,11 @@
 /**
- * Landing copy. TEMPORARY — the name and slogan are not decided yet.
+ * Landing copy. The name is Ikilem; the slogan is not decided yet.
  * `indent` is in monospace character widths (reproduces the reference's
  * staggered first line).
  */
 export const landingContent = {
   heading: [
-    { text: 'WORKING+', indent: 1.4 },
-    { text: 'TITLE TBD', indent: 0 },
+    { text: 'IKILEM', indent: 0 },
   ],
   /**
    * Interim entry point into the simulation. Will be replaced by the scroll

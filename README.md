@@ -1,4 +1,4 @@
-# Parallel life simulation — working build
+# Ikilem — parallel life simulation
 
 React 19 + TypeScript + Vite. Three.js for the landing gallery. No router, state or chart libraries.
 

@@ -1,4 +1,4 @@
-# Parallel Life Simulator — technical architecture
+# Ikilem (Parallel Life Simulator) — technical architecture
 
 Status: implementation-ready, written against Product Specification V1.0.
 Engine version 5.0.0 · event library version 5 · 79 automated tests. §13 describes the scenario engine introduced in 4.0; it supersedes the fixed dilemma catalogue mentioned in earlier sections.
