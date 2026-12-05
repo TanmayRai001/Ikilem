@@ -8,6 +8,7 @@ React 19 + TypeScript + Vite. Three.js for the landing gallery. No router, state
 npm install
 npm run dev        # http://localhost:5173
 npm test           # simulation engine tests (vitest)
+npm run test:browsers  # same seeds in Node vs Chromium/Firefox/WebKit (needs Playwright)
 npm run build      # typecheck + production build
 ```
 

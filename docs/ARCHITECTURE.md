@@ -533,7 +533,7 @@ Same character + seed + library version + engine version + decisions + progress 
 | Performance | Full pair 0→80 < 150 ms (measured 13.6 ms) | `invariants.test.ts` (new) |
 
 To add next (in priority order):
-1. **Cross-engine replay**: run the fixture seeds in Chromium via Playwright and compare fingerprints with Node; add WebKit/Firefox in CI.
+1. ~~**Cross-engine replay**~~ — done: `npm run test:browsers` (`scripts/browser-replay.mjs`) compares Node with Chromium, Firefox and WebKit; CI requires all three.
 2. ~~**Lint guard**~~ — done: `determinism-guard.test.ts` scans the engine source on every run.
 3. **Extend library validation**: `validateLibrary()` already runs in `life-events.test.ts` (unique ids, age ranges, photographs, follow-up targets); add `since ≤ LIBRARY_VERSION`, age windows that overlap 0..80, and that every `p:<id>` lasting key names a real event.
 4. **Golden fixtures per library version** (v1, v2, v3) so each historical library replays.
@@ -574,7 +574,7 @@ To add next (in priority order):
 
 | # | Risk | Severity | Mitigation |
 | --- | --- | --- | --- |
-| R1 | Cross-browser floating-point divergence breaks replay | High | Only basic IEEE ops in the engine (`Math.pow` removed in 3.1.0); add Playwright cross-engine fixture test and a lint guard. |
+| R1 | Cross-browser floating-point divergence breaks replay | High | Only basic IEEE ops in the engine, enforced by `determinism-guard.test.ts`; `scripts/browser-replay.mjs` checks Node against Chromium, Firefox and WebKit in CI. |
 | R2 | Rule edits silently changing saved lives | High | Fixtures + strengthened fingerprint force an `ENGINE_VERSION` bump; archive table. |
 | R3 | Caps make events interact: a new event can displace another that year | Medium | Accepted (draws stay stable; only selection changes). Library additions bump `LIBRARY_VERSION`, so old saves are unaffected. |
 | R4 | Cascading misfortune in a minority of seeds (e.g. demo seed ALPHA-0001: debt, illness, poverty and a layoff by 22) | Medium | Averages pass, tails are heavy. Add tail tests and stronger damping after consecutive negative majors. |
