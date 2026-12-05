@@ -1,6 +1,6 @@
 import { ability, badOdds, goodOdds, type SimContext } from './context';
 import { wealthOf } from './character';
-import { clamp } from './math';
+import { clamp, powInt } from './math';
 import type { LifeState, Track, VentureStage } from './types';
 
 const CORPORATE = ['Intern', 'Junior associate', 'Associate', 'Senior associate', 'Manager', 'Senior manager', 'Director', 'Senior director', 'Vice president', 'Executive', 'Chief executive'];
@@ -34,17 +34,6 @@ export function titleFor(s: LifeState): string {
     case 'retired':
       return 'Retired';
   }
-}
-
-/**
- * base^n by repeated multiplication. Basic IEEE-754 arithmetic is identical in
- * every JavaScript engine; Math.pow is not guaranteed to be, and a one-ulp
- * difference could flip a threshold and break cross-browser replay.
- */
-function powInt(base: number, n: number): number {
-  let v = 1;
-  for (let i = 0; i < Math.round(n); i++) v *= base;
-  return v;
 }
 
 /** Annual take-home income for the current position. */
