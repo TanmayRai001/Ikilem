@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useLab } from '../../app/store';
 import {
   ATTRIBUTES, EDUCATION_OPPORTUNITY, EXPECTATIONS, EXPOSURE, HOUSEHOLD_INCOME, HOUSEHOLD_STRUCTURE, INVOLVEMENT, SETTINGS,
-  EVENT_FREQUENCY, SOCIAL_ENVIRONMENT, SUPPORT, VALUES, checkReplay, createRecord, createSeed, fictionalName,
+  EVENT_FREQUENCY, SENSITIVE, SOCIAL_ENVIRONMENT, SUPPORT, THEMES, VALUES, checkReplay, createRecord, createSeed, fictionalName,
   type AttributeKey, type SavedSimulation,
 } from '../../simulation';
 import { AttributeSlider } from './AttributeSlider';
@@ -27,6 +27,17 @@ function Section({ index, title, note, children }: { index: string; title: strin
     </section>
   );
 }
+
+const UNPREDICTABILITY = [
+  { value: 'low' as const, label: 'Low', description: 'Fewer random events; the character chooses very much in character.' },
+  { value: 'normal' as const, label: 'Normal', description: 'Chance and character in balance.' },
+  { value: 'high' as const, label: 'High', description: 'More random events and more surprising choices.' },
+];
+const DECISIONS = [
+  { value: 'fewer' as const, label: 'Fewer', description: 'Dilemmas every few years; more happens automatically.' },
+  { value: 'normal' as const, label: 'Normal', description: 'A dilemma every two or three years.' },
+  { value: 'more' as const, label: 'More', description: 'More situations ask for a choice.' },
+];
 
 const REPLAY_LABEL = { exact: 'Replays exactly', 'engine-changed': 'Saved with an older engine', diverged: 'No longer matches' } as const;
 
@@ -187,7 +198,43 @@ export default function ProfilePage() {
             <ChoiceGroup label="Core value" options={VALUES} value={profile.value} onChange={(value) => dispatch({ type: 'profile', patch: { value } })} variant="tiles" />
           </Section>
 
-          <Section index="09" title="Seed and saved simulations">
+          <Section index="09" title="How life unfolds" note="These shape the simulation and are saved with the seed, so a replay uses the same settings.">
+            <ChoiceGroup label="Unpredictability" options={UNPREDICTABILITY} value={settings.controls?.unpredictability ?? 'normal'} onChange={(unpredictability) => dispatch({ type: 'controls', patch: { unpredictability } })} />
+            <ChoiceGroup label="Decision frequency" options={DECISIONS} value={settings.controls?.decisionFrequency ?? 'normal'} onChange={(decisionFrequency) => dispatch({ type: 'controls', patch: { decisionFrequency } })} />
+            <fieldset className={styles.choice}>
+              <legend className={styles.choiceLabel}>Areas of life</legend>
+              <div className={styles.checks}>
+                {THEMES.map((th) => {
+                  const off = settings.controls?.disabledThemes?.includes(th.id) ?? false;
+                  return (
+                    <label key={th.id}>
+                      <input type="checkbox" checked={!off} onChange={(e) => { const cur = new Set(settings.controls?.disabledThemes ?? []); if (e.target.checked) cur.delete(th.id); else cur.add(th.id); dispatch({ type: 'controls', patch: { disabledThemes: [...cur] } }); }} />
+                      {th.label}
+                    </label>
+                  );
+                })}
+              </div>
+              <p className={styles.choiceDesc}>Switched-off areas simply do not occur. Leaving school always happens.</p>
+            </fieldset>
+            <fieldset className={styles.choice}>
+              <legend className={styles.choiceLabel}>Sensitive content</legend>
+              <div className={styles.sensitiveGrid}>
+                {SENSITIVE.map((x) => (
+                  <label key={x.id}>
+                    <span>{x.label}</span>
+                    <select value={settings.controls?.sensitive?.[x.id] ?? 'include'} onChange={(e) => dispatch({ type: 'controls', patch: { sensitive: { ...settings.controls?.sensitive, [x.id]: e.target.value as 'include' | 'alternative' | 'exclude' } } })}>
+                      <option value="include">Include</option>
+                      <option value="alternative">Gentler narrative</option>
+                      <option value="exclude">Leave out</option>
+                    </select>
+                  </label>
+                ))}
+              </div>
+              <p className={styles.choiceDesc}>Leaving something out carries no penalty: it simply never happens. Individual events can also be skipped from the timeline.</p>
+            </fieldset>
+          </Section>
+
+          <Section index="10" title="Seed and saved simulations">
             <div className={styles.params}>
               <div>
                 <p className={styles.choiceLabel}>Master seed</p>

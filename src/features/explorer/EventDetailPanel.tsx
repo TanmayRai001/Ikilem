@@ -1,12 +1,14 @@
 import { forwardRef, useMemo } from 'react';
 import {
-  consequencesOf, decisionContext, followOns, recordAtOrBefore,
+  chainFor, consequencesOf, decisionContext, followOns, recordAtOrBefore,
   type Attributes, type LifeId, type SimulationResult,
 } from '../../simulation';
 import { categoryColor, categoryLabel, ORIGIN_EXPLAINED, ORIGIN_LABEL } from './categories';
 import { DecisionChooser } from './DecisionChooser';
 import { Attribution, ConsequenceList, FollowOnList, SameAgeCompare } from './DetailSections';
 import type { StoryItem } from './story';
+import { CausalGraphView } from '../causality/CausalGraphView';
+import { LIFE_COLOR } from './categories';
 import styles from './explorer.module.css';
 
 interface Props {
@@ -17,6 +19,7 @@ interface Props {
   onSelectKey: (key: string) => void;
   onDecide: (life: LifeId, dilemmaId: string, optionId: string) => void;
   onRevise: (life: LifeId, dilemmaId: string) => void;
+  worldAt: (age: number) => { trend?: string; regional?: { title: string }; employment: number; recession: number; boom: number } | undefined;
 }
 
 /**
@@ -24,7 +27,7 @@ interface Props {
  * account of the event on the right. Everything is derived from the result.
  */
 export const EventDetailPanel = forwardRef<HTMLElement, Props>(function EventDetailPanel(
-  { item, result, story, startTraits, onSelectKey, onDecide, onRevise },
+  { item, result, story, startTraits, onSelectKey, onDecide, onRevise, worldAt },
   ref,
 ) {
   const life = result[item.life];
@@ -32,6 +35,7 @@ export const EventDetailPanel = forwardRef<HTMLElement, Props>(function EventDet
   const consequences = useMemo(() => (event ? consequencesOf(life, event) : null), [life, event]);
   const next = useMemo(() => (event ? followOns(life, event) : []), [life, event]);
   const decision = useMemo(() => (event ? decisionContext(result, item.life, event) : null), [result, item.life, event]);
+  const chain = useMemo(() => (event ? chainFor(life, event.id, 4, 3) : null), [life, event]);
   const recA = recordAtOrBefore(result.A, item.age);
   const recB = recordAtOrBefore(result.B, item.age);
   const alsoNow = story.filter((s) => s.age === item.age && s.key !== item.key && s.kind !== 'pending' && s.kind !== 'reaction').slice(0, 3);
@@ -156,6 +160,51 @@ export const EventDetailPanel = forwardRef<HTMLElement, Props>(function EventDet
               <h3 className={styles.sectionLabel}>What it set in motion</h3>
               <FollowOnList events={next} life={item.life} onSelect={onSelectKey} />
             </section>
+
+            {!!event.people?.length && (
+              <section>
+                <h3 className={styles.sectionLabel}>People in this moment</h3>
+                <ul className={styles.peopleList}>
+                  {event.people.map((name) => {
+                    const n = (recordAtOrBefore(life, item.age)?.state.npcs ?? {})[name];
+                    if (!n) return null;
+                    return (
+                      <li key={name}>
+                        <b>{name}</b> <span className={styles.peopleRole}>{n.roles.join(' → ')}</span>
+                        <p>{n.background}; wants {n.goals.join(' and ')}. Known since age {n.metAge}; {n.memories.filter((m) => m.age <= item.age).length} shared moments so far.</p>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+
+            {(() => {
+              const w = worldAt(item.age);
+              if (!w) return null;
+              const parts = [w.recession > 0 ? 'an economic downturn' : w.boom > 0 ? 'a boom' : null, w.trend, w.regional?.title, w.employment > 0.3 ? 'jobs plentiful' : w.employment < -0.3 ? 'jobs scarce' : null].filter(Boolean);
+              return parts.length ? (
+                <section>
+                  <h3 className={styles.sectionLabel}>The world that year</h3>
+                  <p className={styles.originNote}>Shared by both lives: {parts.join('; ')}.</p>
+                </section>
+              ) : null;
+            })()}
+
+            {!!event.sensitive?.length && event.defId && (
+              <section>
+                <h3 className={styles.sectionLabel}>Content note</h3>
+                <p className={styles.originNote}>This moment touches on {event.sensitive.join(', ').replace(/-/g, ' ')}. You can remove it from this life without any penalty.</p>
+                <button type="button" className={styles.revise} onClick={() => onDecide(item.life, `${event.defId}@${event.age}`, 'skip')}>Skip this event</button>
+              </section>
+            )}
+
+            {chain && chain.edges.length > 0 && (
+              <section>
+                <h3 className={styles.sectionLabel}>Chain of cause and effect</h3>
+                <CausalGraphView graph={chain} selected={event.id} onSelect={onSelectKey} accent={LIFE_COLOR[item.life]} label={`Recorded causes and consequences of ${event.title}`} />
+              </section>
+            )}
           </>
         )}
       </div>

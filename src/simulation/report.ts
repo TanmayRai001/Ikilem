@@ -1,24 +1,10 @@
 import { simulatePair } from './engine';
 import { EVENT_BY_ID } from './events/registry';
+import { themeOfDef } from './events/themes';
 import type { DecisionMap, LifeResult, Profile, SimulationSettings } from './types';
 
-const CRIME = new Set(['dangerous-circle', 'criminal-exploitation', 'legal-trouble', 'leave-harmful-circle', 'partner-criminal-links', 'loan-shark', 'crime-witness', 'neighbourhood-trouble']);
-const SOCIAL = new Set(['inner-circle', 'influential-person', 'fame', 'life-changing-meeting', 'close-friends', 'losing-touch', 'friendship-breaks', 'reconnect-friend', 'friend-confession', 'friend-betrayal', 'friend-in-need', 'dishonesty-discovered', 'manipulated', 'chance-encounter', 'best-friend', 'bullied', 'public-recognition', 'mentor-someone']);
-
 /** The nine broad themes of a life, for reporting variety. */
-export function themeOf(defId: string): string {
-  const def = EVENT_BY_ID[defId];
-  if (!def) return 'other';
-  if (CRIME.has(defId)) return 'crime & danger';
-  if (SOCIAL.has(defId)) return 'social';
-  if (def.domain === 'health') return 'health';
-  if (def.category === 'relationships') return 'relationships';
-  if (def.category === 'financial' || def.domain === 'money') return 'financial';
-  if (def.category === 'career' || def.domain === 'career') return 'career';
-  if (def.category === 'family' || def.domain === 'family') return 'family';
-  if (def.category === 'unexpected' || def.domain === 'world' || def.domain === 'place') return 'unexpected';
-  return 'personal';
-}
+export const themeOf = (defId: string): string => (EVENT_BY_ID[defId] ? themeOfDef(EVENT_BY_ID[defId]) : 'other');
 
 /**
  * Seed report: what a life actually contained, so variety and repetition can

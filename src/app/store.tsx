@@ -11,6 +11,8 @@ export interface LabState {
   /** How far the user has advanced both lives (the annual progression cursor). */
   progressAge: number;
   saved: SavedSimulation[];
+  /** Play-years speed (presentation only; not part of the simulation). */
+  speed: 'slow' | 'normal' | 'fast';
 }
 
 type Action =
@@ -27,6 +29,8 @@ type Action =
   | { type: 'newSeed' }
   | { type: 'newSimulation' }
   | { type: 'replay' }
+  | { type: 'speed'; speed: LabState['speed'] }
+  | { type: 'controls'; patch: Partial<NonNullable<SimulationSettings['controls']>> }
   | { type: 'save'; record: SavedSimulation }
   | { type: 'load'; record: SavedSimulation }
   | { type: 'deleteSaved'; id: string };
@@ -71,6 +75,10 @@ function reducer(state: LabState, action: Action): LabState {
       const masterSeed = createSeed();
       return { ...state, profile: { ...DEFAULT_PROFILE, name: fictionalName(masterSeed) }, settings: { ...state.settings, masterSeed, libraryVersion: LIBRARY_VERSION }, decisions: { A: {}, B: {} }, progressAge: 0 };
     }
+    case 'speed':
+      return { ...state, speed: action.speed };
+    case 'controls':
+      return { ...state, settings: { ...state.settings, controls: { ...state.settings.controls, ...action.patch } } };
     case 'replay':
       // Replay: rewind to birth with the same seed and the same decisions; stepping forward reproduces every event exactly.
       return { ...state, progressAge: 0 };
@@ -91,7 +99,7 @@ function load(): LabState {
       return [];
     }
   })();
-  const fallback: LabState = { profile: DEFAULT_PROFILE, settings: DEFAULT_SETTINGS, decisions: { A: {}, B: {} }, progressAge: 0, saved };
+  const fallback: LabState = { profile: DEFAULT_PROFILE, settings: DEFAULT_SETTINGS, decisions: { A: {}, B: {} }, progressAge: 0, saved, speed: 'normal' };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return fallback;
@@ -105,10 +113,12 @@ function load(): LabState {
         childhood: { ...DEFAULT_PROFILE.childhood, ...p?.childhood },
         attributes: { ...DEFAULT_PROFILE.attributes, ...p?.attributes },
       },
-      settings: { ...DEFAULT_SETTINGS, ...parsed.settings },
+      // The working simulation always uses the current event library; saved records keep their own.
+      settings: { ...DEFAULT_SETTINGS, ...parsed.settings, libraryVersion: LIBRARY_VERSION },
       decisions: { A: parsed.decisions?.A ?? {}, B: parsed.decisions?.B ?? {} },
       progressAge: typeof parsed.progressAge === 'number' ? parsed.progressAge : 0,
       saved,
+      speed: parsed.speed === 'slow' || parsed.speed === 'fast' ? parsed.speed : 'normal',
     };
   } catch {
     return fallback;

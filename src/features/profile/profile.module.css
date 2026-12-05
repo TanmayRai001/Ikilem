@@ -599,3 +599,43 @@
     flex-direction: column;
   }
 }
+.checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px 18px;
+  font-size: 14px;
+  color: var(--ivory-2);
+}
+.checks label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.checks input {
+  accent-color: var(--ivory);
+}
+.sensitiveGrid {
+  display: grid;
+  gap: 8px;
+}
+.sensitiveGrid label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 14px;
+  color: var(--ivory-2);
+}
+.sensitiveGrid select {
+  background: transparent;
+  color: var(--ivory);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-size: 13px;
+}
+.sensitiveGrid option {
+  background: #12110f;
+}

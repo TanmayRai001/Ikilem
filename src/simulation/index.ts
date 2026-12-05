@@ -20,3 +20,9 @@ export { compareAt, retrospective, educationLabel, familyLabel, wellbeingLabel, 
 export type { Retrospective, AgeComparisonRow } from './comparison';
 export { createRecord, checkReplay, fingerprint, parseRecords } from './persistence';
 export type { SavedSimulation, ReplayCheck } from './persistence';
+export { causalEdges, causalGraph, causalProfile, chainFor, shapingChain } from './causality';
+export type { CausalEdge, CausalGraph, CausalLink, CausalNode, CausalProfile } from './causality';
+export { AMBITIONS, AMBITION_LABEL, ambitionConflicts, ambitionShifts, fulfilment, prioritiesByStage, topAmbitions } from './ambitions';
+export { SENSITIVE, THEMES, sensitiveTags, themeOfDef } from './events/themes';
+export type { SensitiveMode, SensitiveTag, Theme } from './events/themes';
+export { generateWorld } from './world';

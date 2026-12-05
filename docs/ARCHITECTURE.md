@@ -1,7 +1,7 @@
 # Parallel Life Simulator — technical architecture
 
 Status: implementation-ready, written against Product Specification V1.0.
-Engine version 4.0.0 · event library version 4 (173 archetypes, 343 scenarios) · 64 automated tests. §13 describes the scenario engine introduced in 4.0; it supersedes the fixed dilemma catalogue mentioned in earlier sections.
+Engine version 5.0.0 · event library version 5 · 79 automated tests. §13 describes the scenario engine introduced in 4.0; it supersedes the fixed dilemma catalogue mentioned in earlier sections.
 
 This document describes the system **as built** and, where the build falls short of the specification, says so explicitly (§11). Nothing in the specification has been removed or weakened; where a requirement is interpreted rather than implemented literally, the interpretation and the reason are stated.
 
@@ -675,3 +675,21 @@ Measured over 30 seeds before the change (engine 3.1, Life A, character decides)
 * Several broad situations remain common because they are common in life (a parent needing care: ~50–65% of lives by 80).
 * Text is English and written per scenario; very long lives can still meet the same *automatic* archetype a few times (with different wording).
 * Changing `eventFrequency` changes the life, as it should; it is part of the replay input.
+
+---
+
+## 14. Coherent-life systems (engine 5.0, library v5)
+
+All new systems are separate modules. Anything that can change outcomes is gated on `libraryVersion >= 5` (`SimContext.coherent`); for library v4 they run as bookkeeping only, and `legacy-replay.test.ts` pins v4 fingerprints to prove saved v4 lives replay exactly.
+
+| System | Module | What it does |
+| --- | --- | --- |
+| Persistent people | `people.ts` | Every named person is an `Npc` in `LifeState.npcs`: personality (warmth, ambition, reliability, volatility), background, goals, circumstances that change yearly, closeness, trust, status (active / dormant / estranged), first meeting, last contact, and memories (event id, age, title, tone). Roles (`people`) point at names; a person can hold several roles over a life (`roles`). One-off people stay in the registry. v5: the cast reuses dormant people (a friend becomes a co-founder; an acquaintance returns), and archetypes `old-friend-returns`, `sibling-steps-in`, `mentor-returns`, `school-reunion` bring people back. |
+| Butterfly effect | `causality.ts`, `features/causality/CausalGraphView.tsx` | Causal graph built only from links recorded during simulation: `cause` (triggered), factor refs (decision / history), lasting-odds sources ("made likelier"). Per event: origins, immediate and delayed consequences, influenced attributes (recorded effects), opportunities raised (`event.raises`) and whether they happened. Interactive branching graph in the event panel and the retrospective. |
+| Ambitions and values | `ambitions.ts` | Ten ambitions with strengths, initialised from the character, drifting with life stage and circumstances, nudged by events; fulfilled ambitions lose urgency. Conflicts with family expectations, circumstances and each other. Priorities by life stage. v5: `ambition-reckoning` arises when a top ambition stays out of reach. |
+| Shared world | `world.ts` | Adds employment conditions, technology and social trends, and regional changes (by setting) from a separate stream, leaving the core cycle unchanged. Shared by both lives. v5: employment affects job-finding; `regional-change` brings regional shifts home. |
+| Ordinary years | `ordinary.ts` | v5: one ordinary-life entry (`kind: 'routine'`) per uneventful year, written from state (work, study, saving, hobbies, family, a partner, a friend, news of people they know, shifting priorities). Narrative only; kept off the timeline ruler. |
+| Controls | `events/themes.ts`, generator | `SimulationSettings.controls`: unpredictability (random-event odds; weights squared / square-rooted, exact in every engine), decision frequency (spacing and caps), disabled themes, sensitive content per tag (include / gentler narrative / leave out). Any sensitive event can be skipped from the timeline (`decisions[key] = 'skip'`): it does not happen, carries no consequence and is not served again. Speed is presentation only. |
+| Retrospective | `comparison.ts` | Adds the people who mattered, unexpected events, difficult periods (2+ years of low mood or high stress), changing ambitions, unresolved conflicts, the shaping graph and a chronological memory gallery, all derived from recorded history. |
+
+Tests: `coherent-life.test.ts` (people, causality, ambitions, world, ordinary years, controls, sensitive skip, retrospective) and `legacy-replay.test.ts`.

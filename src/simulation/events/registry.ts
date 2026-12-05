@@ -18,6 +18,8 @@ import { WORK_SCENARIOS } from './library/scenarios-work';
 import { FAMILY_SOCIAL_SCENARIOS } from './library/scenarios-family-social';
 import { WORLD_SCENARIOS } from './library/scenarios-world';
 import { NARRATIVE, UPGRADES } from './library/variants';
+import { PEOPLE_SCENARIOS } from './library/scenarios-people';
+import { AMBITION_SCENARIOS } from './library/scenarios-ambition';
 
 /**
  * EventRegistry. To add an archetype, add one definition to a file in
@@ -46,6 +48,7 @@ export const EVENT_LIBRARY: LifeEventDef[] = [
   ...since(2, [...IDENTITY_EVENTS, ...SOCIAL_EVENTS, ...HEALTH_EVENTS, ...SOCIETY_EVENTS]),
   ...since(3, [...CHILDHOOD_EVENTS, ...LATER_EVENTS]),
   ...since(4, [...RELATIONSHIP_SCENARIOS, ...MONEY_SCENARIOS, ...WORK_SCENARIOS, ...FAMILY_SOCIAL_SCENARIOS, ...WORLD_SCENARIOS]),
+  ...since(5, [...PEOPLE_SCENARIOS, ...AMBITION_SCENARIOS]),
 ].map(withScenarios);
 
 export const EVENT_BY_ID: Record<string, LifeEventDef> = Object.fromEntries(EVENT_LIBRARY.map((e) => [e.id, e]));

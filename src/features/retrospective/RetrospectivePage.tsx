@@ -1,11 +1,18 @@
 import { useMemo, type ReactNode } from 'react';
 import { useLab } from '../../app/store';
-import { END_AGE, money, retrospective, simulatePair, type LifeEvent, type LifeId, type Retrospective } from '../../simulation';
+import { END_AGE, money, retrospective, shapingChain, simulatePair, type LifeEvent, type LifeId, type LifeResult, type Retrospective } from '../../simulation';
+import { CausalGraphView } from '../causality/CausalGraphView';
+import { LIFE_COLOR } from '../explorer/categories';
+import { imageForEvent } from '../explorer/eventMedia';
 import { imageById } from '../../config/images';
 import { Reveal } from '../../ui/Reveal';
 import styles from './retrospective.module.css';
 
 const LIVES: LifeId[] = ['A', 'B'];
+
+/** How things stood with someone at the end, from their recorded role, status and closeness. */
+const relationText = (p: Retrospective['people'][number]) =>
+  p.status === 'estranged' ? 'estranged' : p.roles.at(-1) === 'ex' ? 'a former partner' : p.closeness > 60 ? 'still close' : p.closeness > 35 ? 'still in touch' : 'drifted apart';
 
 type Retros = Record<LifeId, Retrospective | null>;
 
@@ -199,6 +206,89 @@ export default function RetrospectivePage() {
             title="Unresolved"
             render={(r) => (r.unresolved.length ? <ul className={styles.unresolved}>{r.unresolved.map((u) => <li key={u}>{u}</li>)}</ul> : <p className={styles.none}>Nothing obviously left open.</p>)}
           />
+          <Pair
+            retros={retros}
+            index="12"
+            title="The people who mattered"
+            note="From the people who recur through this life, and the moments they shared."
+            render={(r) => (r.people.length ? (
+              <ul className={styles.people}>
+                {r.people.map((p) => (
+                  <li key={p.name}>
+                    <p className={styles.personName}>{p.name} <span>{p.roles.join(' → ')}</span></p>
+                    <p className={styles.personMeta}>{p.background}. Known from {p.metAge} to {p.lastSeen}; {p.moments} shared moment{p.moments === 1 ? '' : 's'}; {relationText(p)}.</p>
+                    <p className={styles.personMeta}>First: {p.first}. Last: {p.last}.</p>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className={styles.none}>A solitary life.</p>)}
+          />
+          <Pair
+            retros={retros}
+            index="13"
+            title="Changing ambitions"
+            note="What mattered most at the end of each stage of life, from the recorded state."
+            render={(r) => (
+              <>
+                <ul className={styles.stages}>
+                  {r.priorities.map((p) => (
+                    <li key={p.stage}><span className={styles.age}>{p.stage}</span><span>{p.top.map((x) => x.label).join(' · ')}</span></li>
+                  ))}
+                </ul>
+                {r.ambitionShifts.slice(0, 6).map((x) => <p key={`${x.age}-${x.to}`} className={styles.note}>At {x.age}, {x.to.toLowerCase()} became what mattered most.</p>)}
+                {r.conflicts.map((c) => <p key={c} className={styles.note}>Still unresolved: {c.toLowerCase()}.</p>)}
+              </>
+            )}
+          />
+          <Pair retros={retros} index="14" title="The unexpected" note="Chance and the wider world, not choices." render={(r) => <EventList events={r.unexpected} empty="Few surprises." />} />
+          <Pair
+            retros={retros}
+            index="15"
+            title="Difficult periods"
+            note="Stretches of two or more years when mood was low or stress very high."
+            render={(r) => (r.difficultPeriods.length ? (
+              <ol className={styles.spans}>
+                {r.difficultPeriods.map((d) => <li key={d.from}><span className={styles.age}>{d.from}–{d.to}</span>{d.events.length ? d.events.join('; ') : 'A hard stretch without a single cause'}</li>)}
+              </ol>
+            ) : <p className={styles.none}>No long hard stretches.</p>)}
+          />
+          <section className={styles.wide}>
+            <Reveal as="header" className={styles.sectionHead}>
+              <span className={styles.index}>16 —</span>
+              <h2>What shaped each life</h2>
+              <p>The recorded chains of cause and effect behind where each life ended up. Only links the simulation recorded are drawn.</p>
+            </Reveal>
+            {LIVES.map((l) => (
+              <div key={l} className={styles.graphBlock}>
+                <p className={styles.lifeTag} style={{ ['--lc' as string]: LIFE_COLOR[l] }}><i />Life {l}</p>
+                <CausalGraphView graph={shapingChain(result[l] as LifeResult)} accent={LIFE_COLOR[l]} label={`What shaped Life ${l}`} />
+              </div>
+            ))}
+          </section>
+          <section className={styles.wide}>
+            <Reveal as="header" className={styles.sectionHead}>
+              <span className={styles.index}>17 —</span>
+              <h2>Memory gallery</h2>
+              <p>Moments from each life, in order, drawn from its recorded history.</p>
+            </Reveal>
+            {LIVES.map((l) => (
+              <div key={l} className={styles.graphBlock}>
+                <p className={styles.lifeTag} style={{ ['--lc' as string]: LIFE_COLOR[l] }}><i />Life {l}</p>
+                <ol className={styles.gallery}>
+                  {(retros[l]?.memories ?? []).map((e) => {
+                    const img = imageForEvent(e);
+                    return (
+                      <li key={e.id}>
+                        <img src={img.url} alt={img.alt} loading="lazy" />
+                        <span className={styles.galleryAge}>{e.age}</span>
+                        <p>{e.title}</p>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            ))}
+          </section>
         </>
       )}
 

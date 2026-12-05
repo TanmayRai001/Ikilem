@@ -79,6 +79,19 @@ export interface SimulationSettings {
   libraryVersion: number;
   /** How eventful lives are. Optional so older saved simulations stay valid ('balanced'). */
   eventFrequency?: EventFrequency;
+  /** Further controls (optional; omitted means the defaults). Part of the replay input. */
+  controls?: SimulationControls;
+}
+
+export interface SimulationControls {
+  /** How much chance shapes a life: rarer random events and more in-character choices, or the opposite. */
+  unpredictability?: 'low' | 'normal' | 'high';
+  /** How often dilemmas arise. */
+  decisionFrequency?: 'fewer' | 'normal' | 'more';
+  /** Themes switched off (milestones always happen). */
+  disabledThemes?: string[];
+  /** Per sensitive tag: include as written, include with a gentler narrative, or leave out. */
+  sensitive?: Partial<Record<string, 'include' | 'alternative' | 'exclude'>>;
 }
 
 export type EventFrequency = 'quiet' | 'balanced' | 'eventful';
@@ -160,13 +173,45 @@ export interface LifeState {
   modifiers: Modifier[];
   /** Persistent consequences: flag -> age it was set. */
   flags: Record<string, number>;
-  /** Recurring people in this life, by role ('partner', 'friend', 'cofounder'…). */
+  /** Recurring people in this life, by role ('partner', 'friend', 'cofounder'…) → name. */
   people: Partial<Record<string, string>>;
+  /** Everyone who has mattered in this life, by name. Nobody is removed. */
+  npcs: Record<string, Npc>;
+  /** What they want from life, and how strongly (see ambitions.ts). */
+  ambitions: Partial<Record<AmbitionId, number>>;
   /** What this life has already lived through, so it is not served again. */
   history: LifeHistory;
   /** Id of the decision or event that put them on their current track. */
   trackOrigin?: string;
 }
+
+/** A persistent person in the protagonist's life. */
+export interface Npc {
+  id: string;
+  name: string;
+  /** Current role ('friend', 'partner', 'cofounder', 'acquaintance'…). */
+  role: string;
+  /** Every role they have held, in order: a friend who became a co-founder. */
+  roles: string[];
+  personality: { warmth: number; ambition: number; reliability: number; volatility: number };
+  background: string;
+  goals: string[];
+  /** Their own situation, which changes over the years. */
+  circumstances: string;
+  /** 0..100. */
+  closeness: number;
+  trust: number;
+  status: 'active' | 'dormant' | 'estranged' | 'lost';
+  metAge: number;
+  lastSeen: number;
+  /** Their age relative to the protagonist. */
+  ageOffset: number;
+  memories: { age: number; eventId: string; title: string; tone: Tone }[];
+}
+
+export type AmbitionId =
+  | 'financial-independence' | 'family-approval' | 'love' | 'achievement' | 'freedom'
+  | 'recognition' | 'travel' | 'helping-others' | 'stability' | 'fulfilment';
 
 /** Per-life registry used to keep events and dilemmas from repeating. */
 export interface LifeHistory {
@@ -207,7 +252,7 @@ export interface Modifier {
 
 export type Domain = 'career' | 'money' | 'relationships' | 'health' | 'growth' | 'place' | 'family' | 'world';
 export type Tone = 'positive' | 'negative' | 'mixed' | 'neutral';
-export type EventKind = 'decision' | 'outcome' | 'career' | 'chance' | 'world' | 'reaction' | 'milestone';
+export type EventKind = 'decision' | 'outcome' | 'career' | 'chance' | 'world' | 'reaction' | 'milestone' | 'routine';
 /** How an event came about. */
 export type EventOrigin = 'decision' | 'random' | 'circumstance' | 'external' | 'response';
 export type EventCategory = 'relationships' | 'career' | 'personal' | 'financial' | 'family' | 'unexpected';
@@ -243,6 +288,12 @@ export interface LifeEvent {
   defId?: string;
   /** Which concrete scenario of the archetype this was. */
   scenario?: string;
+  /** Names of the people who took part. */
+  people?: string[];
+  /** Sensitive-content tags, so the interface can offer to skip it. */
+  sensitive?: string[];
+  /** Later events this one made likelier (or less likely), as recorded when it happened. */
+  raises?: { id: string; label: string; factor: number; until: number }[];
   origin?: EventOrigin;
   category?: EventCategory;
   magnitude?: Magnitude;
@@ -298,6 +349,8 @@ export interface PendingDilemma {
   prompt: string;
   context: string;
   options: DilemmaOptionView[];
+  /** Sensitive-content tags: the user may skip the situation without penalty. */
+  sensitive?: string[];
 }
 
 export interface WorldEvent {
@@ -307,7 +360,7 @@ export interface WorldEvent {
   detail: string;
   /** Strength of effect in that year (e.g. recession severity). */
   intensity: number;
-  type: 'recession' | 'boom' | 'disruption' | 'housing' | 'political' | 'technology' | 'environment';
+  type: 'recession' | 'boom' | 'disruption' | 'housing' | 'political' | 'technology' | 'environment' | 'social' | 'regional';
 }
 
 export interface LifeResult {

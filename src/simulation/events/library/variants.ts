@@ -23,7 +23,7 @@ export const NARRATIVE: Record<string, TextFn[]> = {
   recognition: [v('Their work is noticed', 'A trade magazine profiles a project they led. Former classmates send messages.')],
   'workplace-exploitation': [v('Unpaid overtime becomes the job', 'Sixty-hour weeks for forty hours’ pay, and a manager who calls it "commitment".')],
   'career-peak': [v('At the top of their profession', 'Invitations to speak, people who want their opinion, and the odd feeling of having arrived.')],
-  'sibling-born': [(_s, _c, cast) => ({ title: `A baby ${cast.pick(['brother', 'sister'])}, ${cast.person('sibling')}`, detail: 'The house gets louder and the attention gets shared.' })],
+  'sibling-born': [(_s, _c, cast) => ({ title: `A new baby at home: ${cast.person('sibling')}`, detail: 'The house gets louder and the attention gets shared.' })],
   'starts-school': [v('First day of school', 'A uniform a size too big and a teacher who remembers everyone’s name by lunchtime.')],
   'parents-separate': [v('Two homes now', 'Weekdays with one parent, weekends with the other, and a bag that is always half-packed.')],
   'household-hardship': [v('Hard times at home', 'Cheaper food, no holiday, and parents who stop talking when they come into the room.')],

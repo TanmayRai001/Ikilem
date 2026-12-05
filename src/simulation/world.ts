@@ -12,6 +12,12 @@ export interface WorldYear {
   political: number; // 0..1 political instability
   technology: number; // 0..1 technological disruption of work
   environment: number; // 0..1 environmental disruption (floods, fires, storms)
+  /** -1..1 how easy it is to find work this year (derived from the cycle plus local noise). */
+  employment: number;
+  /** A technology or social development that defines this year, if any. */
+  trend?: string;
+  /** A change in their region (depends on where they grew up), if any. */
+  regional?: { id: string; title: string; tone: 'positive' | 'negative' };
 }
 
 export interface World {
@@ -20,13 +26,13 @@ export interface World {
   at(age: number): WorldYear;
 }
 
-const CALM = (age: number): WorldYear => ({ age, recession: 0, boom: 0, disruption: 0, housing: 0, marketReturn: 0.04, political: 0, technology: 0, environment: 0 });
+const CALM = (age: number): WorldYear => ({ age, recession: 0, boom: 0, disruption: 0, housing: 0, marketReturn: 0.04, political: 0, technology: 0, environment: 0, employment: 0 });
 
 /**
  * Generates the macro-economic backdrop for the whole lifespan from the seed.
  * The world is identical for Life A and Life B: only their exposure differs.
  */
-export function generateWorld(seed: string, startAge: number, endAge: number): World {
+export function generateWorld(seed: string, startAge: number, endAge: number, setting: string = 'town'): World {
   const rng = new Rng(`world/${seed}`);
   const years = new Map<number, WorldYear>();
   const events: WorldEvent[] = [];
@@ -132,5 +138,68 @@ export function generateWorld(seed: string, startAge: number, endAge: number): W
     years.set(age, y);
   }
 
+  extendWorld(seed, startAge, endAge, setting, years, events);
   return { years, events, at: (age) => years.get(age) ?? CALM(age) };
+}
+
+const TECHNOLOGY = [
+  ['Everyone carries the internet in their pocket', 'Phones become the centre of daily life; work and friendship follow.'],
+  ['Remote work becomes normal', 'Offices empty out. Where you live matters less than it did.'],
+  ['AI assistants arrive in every office', 'Routine work shrinks; people who adapt find new roles.'],
+  ['Electric transport goes mainstream', 'Petrol stations close; new industries hire.'],
+  ['Medicine leaps forward', 'Treatments that were experimental become routine.'],
+  ['Platforms reshape work', 'Gig work spreads: more flexibility, less security.'],
+  ['Renewable energy becomes cheapest', 'Whole regions retrain for new energy jobs.'],
+] as const;
+const SOCIAL = [
+  ['A housing affordability crisis', 'A generation rents for longer and buys later, if at all.'],
+  ['Mental health comes into the open', 'Asking for help stops being something to hide.'],
+  ['The population ages', 'Care work grows; families stretch across generations.'],
+  ['A wave of migration', 'Cities change character; new neighbours, new tensions, new energy.'],
+  ['A cost-of-living squeeze', 'Prices rise faster than wages for several years.'],
+  ['People move back to small towns', 'Remote work and high rents send families out of the cities.'],
+] as const;
+const REGIONAL: Record<string, { id: string; title: string; tone: 'positive' | 'negative' }[]> = {
+  city: [{ id: 'tech-hub', title: 'A technology hub opens in the city', tone: 'positive' }, { id: 'rents-soar', title: 'City rents soar', tone: 'negative' }, { id: 'transit', title: 'A new metro line transforms their side of the city', tone: 'positive' }],
+  town: [{ id: 'factory-closes', title: 'The town’s main employer closes', tone: 'negative' }, { id: 'new-campus', title: 'A university campus opens in town', tone: 'positive' }, { id: 'high-street', title: 'The high street empties out', tone: 'negative' }],
+  suburb: [{ id: 'rail-link', title: 'A fast rail link reaches the suburb', tone: 'positive' }, { id: 'retail-park', title: 'A retail park replaces the local shops', tone: 'negative' }],
+  rural: [{ id: 'broadband', title: 'Fast broadband finally reaches the valley', tone: 'positive' }, { id: 'farm-crisis', title: 'A farming crisis hits the region', tone: 'negative' }, { id: 'tourism', title: 'Tourism discovers the area', tone: 'positive' }],
+};
+
+/**
+ * Employment, technology and social trends, and regional changes. Drawn from
+ * a separate stream so the core cycle (and every simulation built on it)
+ * is unchanged. Shared by both lives.
+ */
+function extendWorld(seed: string, startAge: number, endAge: number, setting: string, years: Map<number, WorldYear>, events: WorldEvent[]) {
+  const rng = new Rng(`world/${seed}/ext`);
+  const tech = [...TECHNOLOGY].sort((a, b) => rng.fork(`t/${a[0]}`).next() - rng.fork(`t/${b[0]}`).next());
+  const social = [...SOCIAL].sort((a, b) => rng.fork(`s/${a[0]}`).next() - rng.fork(`s/${b[0]}`).next());
+  let nextTech = rng.int(8, 16);
+  let nextSocial = rng.int(12, 22);
+  const regional = REGIONAL[setting] ?? REGIONAL.town;
+  const regionalAges = new Map<number, (typeof regional)[number]>();
+  for (const [i, ev] of regional.entries()) if (rng.fork(`r/${ev.id}`).chance(0.55)) regionalAges.set(rng.fork(`ra/${ev.id}`).int(10 + i * 12, 30 + i * 15), ev);
+  for (let age = startAge; age <= endAge; age++) {
+    const y = years.get(age)!;
+    const r = rng.fork(age);
+    y.employment = Math.max(-1, Math.min(1, y.boom * 0.8 - y.recession * 1.1 - y.disruption * 0.6 - y.technology * 0.2 + r.normal() * 0.12));
+    if (age === nextTech && tech.length) {
+      const [title, detail] = tech.shift()!;
+      y.trend = title;
+      events.push({ age, id: `world-tech-${age}`, type: 'technology', intensity: 0.5, title, detail });
+      nextTech += r.int(8, 15);
+    } else if (age === nextSocial && social.length) {
+      const [title, detail] = social.shift()!;
+      y.trend = title;
+      events.push({ age, id: `world-social-${age}`, type: 'social', intensity: 0.5, title, detail });
+      nextSocial += r.int(10, 18);
+    }
+    const reg = regionalAges.get(age);
+    if (reg) {
+      y.regional = reg;
+      events.push({ age, id: `world-regional-${age}`, type: 'regional', intensity: 0.6, title: reg.title, detail: 'A change close to home that shapes who stays, who leaves and what work exists.' });
+    }
+  }
+  events.sort((a, b) => a.age - b.age);
 }

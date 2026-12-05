@@ -62,6 +62,8 @@ export function createInitialState(profile: Profile, masterSeed: string): LifeSt
     modifiers: [],
     flags: {},
     people: {},
+    npcs: {},
+    ambitions: {},
     history: { count: {}, signatures: [], shapes: {}, categories: {}, lastDilemma: -1, dilemmas: 0 },
   };
   s.title = titleFor(s);

@@ -44,6 +44,7 @@ export const KIND_LABEL: Record<EventKind | 'pending', string> = {
   world: 'World',
   reaction: 'Reaction',
   milestone: 'Milestone',
+  routine: 'Ordinary life',
   pending: 'Decision required',
 };
 

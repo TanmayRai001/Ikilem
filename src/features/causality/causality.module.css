@@ -1,0 +1,105 @@
+.figure {
+  margin: 0;
+}
+.scroll {
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.015);
+}
+.scroll svg {
+  display: block;
+}
+.age {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  fill: var(--ivory-3);
+}
+.edge {
+  fill: none;
+  stroke: rgba(235, 229, 218, 0.28);
+  stroke-width: 1.2;
+}
+.edge[data-kind='made-likelier'] {
+  stroke-dasharray: 4 4;
+}
+.edge[data-kind='history'] {
+  stroke-dasharray: 1 4;
+}
+.edge[data-kind='decision'] {
+  stroke: var(--accent);
+  stroke-opacity: 0.55;
+}
+.edge[data-hot] {
+  stroke: var(--accent);
+  stroke-opacity: 1;
+  stroke-width: 1.8;
+}
+.node {
+  cursor: pointer;
+}
+.node circle {
+  fill: var(--ink, #0b0a09);
+  stroke: var(--ivory-2);
+  stroke-width: 1.2;
+}
+.node[data-kind='decision'] circle {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.node[data-tone='positive'] circle {
+  fill: rgba(143, 165, 127, 0.35);
+}
+.node[data-tone='negative'] circle {
+  fill: rgba(194, 115, 92, 0.35);
+}
+.node[data-selected] circle {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+.node text {
+  font-size: 11px;
+  fill: var(--ivory-2);
+}
+.node[data-selected] text,
+.node:hover text {
+  fill: var(--ivory);
+}
+.node:focus-visible circle {
+  stroke-width: 3;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--ivory-3);
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend i {
+  width: 18px;
+  height: 0;
+  border-top: 1.5px solid var(--ivory-2);
+}
+.legend i[data-kind='made-likelier'] {
+  border-top-style: dashed;
+}
+.legend i[data-kind='history'] {
+  border-top-style: dotted;
+}
+.legend i[data-kind='decision'] {
+  border-top-color: var(--accent);
+}
+.note {
+  font-style: italic;
+}
+.empty {
+  color: var(--ivory-3);
+  font-style: italic;
+  font-size: 14px;
+}

@@ -2,6 +2,7 @@ import { followOns } from './explain';
 import { money, relationshipLabel } from './format';
 import { ATTRIBUTES, LIFE_STAGES, stageOf } from './profile';
 import type { Attributes, CoreValue, LifeEvent, LifeResult, LifeState, MetricKey, YearRecord } from './types';
+import { ambitionConflicts, ambitionShifts, prioritiesByStage } from './ambitions';
 
 /**
  * LifeComparisonEngine. Describes each life side by side and at its end,
@@ -66,6 +67,15 @@ export interface Retrospective {
   valueChanges: { age: number; to: string }[];
   unresolved: string[];
   chapters: { stage: string; from: number; to: number; events: LifeEvent[] }[];
+  /** The people who mattered most, from the persistent cast and their shared memories. */
+  people: { name: string; roles: string[]; status: string; closeness: number; metAge: number; lastSeen: number; background: string; first: string; last: string; moments: number }[];
+  unexpected: LifeEvent[];
+  difficultPeriods: { from: number; to: number; events: string[] }[];
+  priorities: ReturnType<typeof prioritiesByStage>;
+  ambitionShifts: { age: number; to: string }[];
+  conflicts: string[];
+  /** Chronological moments for the memory gallery: recorded events only. */
+  memories: LifeEvent[];
 }
 
 const notable = (e: LifeEvent) => e.kind !== 'reaction' && (e.weight >= 0.5 || e.kind === 'decision');
@@ -130,7 +140,50 @@ export function retrospective(life: LifeResult, start: Attributes): Retrospectiv
     events: life.events.filter((e) => e.age >= st.from && e.age <= st.to && notable(e)).slice(0, 8),
   }));
 
+  const people = Object.values(s.npcs ?? {})
+    .filter((n) => n.memories.length > 0)
+    .map((n) => ({ n, score: n.memories.length * 4 + n.closeness + (n.lastSeen - n.metAge) * 0.5 }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 8)
+    .map(({ n }) => ({
+      name: n.name,
+      roles: n.roles,
+      status: n.status,
+      closeness: Math.round(n.closeness),
+      metAge: n.metAge,
+      lastSeen: n.lastSeen,
+      background: n.background,
+      first: `${n.memories[0].title} (age ${n.memories[0].age})`,
+      last: `${n.memories.at(-1)!.title} (age ${n.memories.at(-1)!.age})`,
+      moments: n.memories.length,
+    }));
+
+  const unexpected = life.events.filter((e) => (e.origin === 'random' || e.origin === 'external') && e.defId && e.magnitude !== 'minor').slice(0, 12);
+
+  const difficultPeriods: Retrospective['difficultPeriods'] = [];
+  let run: YearRecord[] = [];
+  const flush = () => {
+    if (run.length >= 2) difficultPeriods.push({ from: run[0].age, to: run.at(-1)!.age, events: life.events.filter((e) => e.age >= run[0].age && e.age <= run.at(-1)!.age && e.tone === 'negative' && e.kind !== 'reaction' && e.kind !== 'routine').slice(0, 4).map((e) => e.title) });
+    run = [];
+  };
+  for (const y of life.years) {
+    if (y.age >= 12 && (y.state.mood < 42 || y.state.stress > 72)) run.push(y);
+    else flush();
+  }
+  flush();
+
+  const memories = life.events
+    .filter((e) => e.kind !== 'reaction' && e.kind !== 'routine' && (e.kind === 'decision' || e.kind === 'milestone' || e.weight >= 0.5 || (e.people?.length && e.weight >= 0.3)))
+    .slice(0, 40);
+
   return {
+    people,
+    unexpected,
+    difficultPeriods,
+    priorities: prioritiesByStage(life),
+    ambitionShifts: ambitionShifts(life),
+    conflicts: ambitionConflicts(s, last.netWorth).map((c) => c.text),
+    memories,
     final: {
       age: last.age,
       title: s.title,

@@ -1672,3 +1672,42 @@
   line-height: 1.2;
   color: var(--ivory);
 }
+
+.peopleList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.peopleList b {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 18px;
+}
+.peopleList p {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--ivory-3);
+  line-height: 1.45;
+}
+.peopleRole {
+  margin-left: 6px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--lc, var(--ivory-2));
+}
+.speed select {
+  background: transparent;
+  color: var(--ivory-2);
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.speed option {
+  background: #12110f;
+}

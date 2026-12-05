@@ -12,10 +12,12 @@ interface Props {
   onToNextDecision: () => void;
   onToggleLive: () => void;
   onAuto: (life: LifeId, on: boolean) => void;
+  speed: 'slow' | 'normal' | 'fast';
+  onSpeed: (s: 'slow' | 'normal' | 'fast') => void;
 }
 
 /** Annual progression: both lives advance together, one year at a time. */
-export function ProgressionBar({ age, birthYear, pending, complete, live, auto, onAdvance, onToNextDecision, onToggleLive, onAuto }: Props) {
+export function ProgressionBar({ age, birthYear, pending, complete, live, auto, onAdvance, onToNextDecision, onToggleLive, onAuto, speed, onSpeed }: Props) {
   const blocked = pending.length > 0 || complete;
   const status = complete
     ? null
@@ -48,6 +50,14 @@ export function ProgressionBar({ age, birthYear, pending, complete, live, auto, 
             <button type="button" className={styles.progBtn} onClick={onToggleLive} disabled={blocked && !live} aria-pressed={live}>
               {live ? 'Pause' : 'Play years'}
             </button>
+            <label className={styles.speed}>
+              <span className="visually-hidden">Simulation speed</span>
+              <select value={speed} onChange={(e) => onSpeed(e.target.value as Props['speed'])} aria-label="Simulation speed">
+                <option value="slow">Slow</option>
+                <option value="normal">Normal</option>
+                <option value="fast">Fast</option>
+              </select>
+            </label>
           </>
         )}
       </div>

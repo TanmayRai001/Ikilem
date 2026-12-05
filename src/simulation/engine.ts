@@ -6,7 +6,9 @@ import { createInitialState, netWorthOf } from './state';
 import { advanceCareer } from './careers';
 import { advanceFinances, advanceRelationships, advanceWellbeing } from './systems';
 import { rollLifeEvents } from './events/generator';
-import { syncPeople } from './people';
+import { advancePeople, syncPeople } from './people';
+import { advanceAmbitions, initialAmbitions, topAmbitions } from './ambitions';
+import { ordinaryYear } from './ordinary';
 import { computeMetrics } from './metrics';
 import type { SimContext } from './context';
 import { bandFor, ATTRIBUTES } from './profile';
@@ -78,12 +80,13 @@ export function simulateLife(
   life: LifeId,
   decisions: DecisionMap,
   untilAge: number = END_AGE,
-  world: World = generateWorld(streamsFor(settings.masterSeed).worldKey, START_AGE, END_AGE),
+  world: World = generateWorld(streamsFor(settings.masterSeed).worldKey, START_AGE, END_AGE, profile.setting),
 ): LifeResult {
   const seeds = streamsFor(settings.masterSeed);
   const fortune = seeds.life(life);
   // Both lives start as the same person: the birth state uses only the master seed.
   const state = createInitialState(profile, seeds.master);
+  state.ambitions = initialAmbitions(profile, state);
   const years: YearRecord[] = [];
   const events: LifeEvent[] = [];
   let prevMetrics: Metrics | null = null;
@@ -108,6 +111,8 @@ export function simulateLife(
       fortune,
       libraryVersion: settings.libraryVersion,
       frequency: settings.eventFrequency ?? 'balanced',
+      coherent: settings.libraryVersion >= 5,
+      controls: settings.controls ?? {},
       emit(e) {
         const { factors, cause } = explain(e, state, world.at(age), byId);
         const event: LifeEvent = { ...e, cause, factors, origin: originOf(e, factors), id: `${life}-${age}-${counter++}`, age };
@@ -125,7 +130,7 @@ export function simulateLife(
       if (turn) state.trackOrigin = turn.id;
     }
     advanceRelationships(ctx);
-    syncPeople(state);
+    syncPeople(state, fortune.key);
     const generated = rollLifeEvents(ctx, decisions);
     if (generated.pause) {
       // The year is replayed in full once the user has responded.
@@ -133,7 +138,11 @@ export function simulateLife(
     }
     advanceWellbeing(ctx);
     advanceFinances(ctx);
-    syncPeople(state);
+    syncPeople(state, fortune.key);
+    const peopleNews = advancePeople(state, fortune.fork(`y${age}/people`));
+    const topBefore = topAmbitions(state, 1)[0]?.label;
+    advanceAmbitions(state, netWorthOf(state), yearEvents);
+    if (ctx.coherent) ordinaryYear(ctx, yearEvents, peopleNews, topBefore);
 
     const metrics = computeMetrics(state, profile, prevMetrics);
     prevMetrics = metrics;
@@ -169,7 +178,7 @@ export function simulatePair(
   decisions: Record<LifeId, DecisionMap>,
   untilAge: number = END_AGE,
 ): SimulationResult {
-  const world = generateWorld(streamsFor(settings.masterSeed).worldKey, START_AGE, END_AGE);
+  const world = generateWorld(streamsFor(settings.masterSeed).worldKey, START_AGE, END_AGE, profile.setting);
   let A = simulateLife(profile, settings, 'A', decisions.A, untilAge, world);
   let B = simulateLife(profile, settings, 'B', decisions.B, untilAge, world);
   const reached = (r: LifeResult) => (r.pending ? r.pending.age - 1 : r.years.at(-1)?.age ?? START_AGE - 1);

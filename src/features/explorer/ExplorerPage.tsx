@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLab } from '../../app/store';
-import { END_AGE, START_AGE, createRecord, followOns, simulatePair, turningPoints, type LifeId } from '../../simulation';
+import { END_AGE, START_AGE, createRecord, followOns, generateWorld, simulatePair, streamsFor, turningPoints, type LifeId } from '../../simulation';
 import { ParticleField } from './ParticleField';
 import { LifeTimeline } from './LifeTimeline';
 import { EventDetailPanel } from './EventDetailPanel';
@@ -11,7 +11,7 @@ import { ProgressionBar } from './ProgressionBar';
 import styles from './explorer.module.css';
 
 const STEP_MS = 3800;
-const LIVE_MS = 1100;
+const LIVE_MS = { slow: 1800, normal: 1100, fast: 450 } as const;
 
 /**
  * Immersive two-life explorer. Owns selection, view and playback state; all
@@ -22,6 +22,8 @@ export default function ExplorerPage() {
   const { profile, settings, decisions, progressAge } = state;
   const result = useMemo(() => simulatePair(profile, settings, decisions, progressAge), [profile, settings, decisions, progressAge]);
   const story = useMemo(() => buildStory(result), [result]);
+  const world = useMemo(() => generateWorld(streamsFor(settings.masterSeed).worldKey, START_AGE, END_AGE, profile.setting), [settings.masterSeed, profile.setting]);
+  const worldAt = useCallback((age: number) => world.at(age), [world]);
 
   const [view, setView] = useState<LifeView>('both');
   const [selKey, setSelKey] = useState<string | null>(null);
@@ -34,7 +36,7 @@ export default function ExplorerPage() {
 
   const visible = useMemo(() => story.filter(inView(view)), [story, view]);
   const stageItems = useMemo(() => visible.filter((i) => i.major || i.key === selKey), [visible, selKey]);
-  const rulerItems = useMemo(() => visible.filter((i) => i.kind !== 'reaction' || i.key === selKey), [visible, selKey]);
+  const rulerItems = useMemo(() => visible.filter((i) => (i.kind !== 'reaction' && i.kind !== 'routine') || i.key === selKey), [visible, selKey]);
   const selected = story.find((i) => i.key === selKey) ?? null;
   if (selected) {
     lastAge.current = selected.age;
@@ -136,9 +138,9 @@ export default function ExplorerPage() {
       setLive(false);
       return;
     }
-    const id = window.setTimeout(() => dispatch({ type: 'advance', to: result.age + 1 }), LIVE_MS);
+    const id = window.setTimeout(() => dispatch({ type: 'advance', to: result.age + 1 }), LIVE_MS[state.speed]);
     return () => window.clearTimeout(id);
-  }, [live, blocked, result.age, dispatch]);
+  }, [live, blocked, result.age, dispatch, state.speed]);
 
   const advance = useCallback((years: number) => dispatch({ type: 'advance', to: result.age + years }), [dispatch, result.age]);
   const save = () => {
@@ -234,6 +236,8 @@ export default function ExplorerPage() {
               onToNextDecision={() => dispatch({ type: 'advance', to: END_AGE })}
               onToggleLive={() => setLive((v) => !v)}
               onAuto={(life, on) => dispatch({ type: 'characterDecidesAll', life, on })}
+              speed={state.speed}
+              onSpeed={(speed) => dispatch({ type: 'speed', speed })}
             />
           }
           view={view}
@@ -268,6 +272,7 @@ export default function ExplorerPage() {
               onSelectKey={selectKey}
               onDecide={decide}
               onRevise={revise}
+              worldAt={worldAt}
             />
           ) : (
             <div className={styles.empty}>

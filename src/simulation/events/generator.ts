@@ -1,11 +1,12 @@
 import { badOdds, goodOdds, type SimContext } from '../context';
-import { castFor, syncPeople, type Cast } from '../people';
+import { castFor, remember, syncPeople, type Cast } from '../people';
 import type { Rng } from '../rng';
 import type { DecisionMap, EventFactor, EventFrequency, LifeEvent, LifeState, PendingDilemma } from '../types';
 import { EVENT_LIBRARY, eventLabel } from './registry';
 import { addLasting, applyEffects, oddsFor } from './effects';
 import { react } from './resolve';
 import type { EventResponse, LifeEventDef, ResponseOption, Scenario } from './types';
+import { SENSITIVE_BY_ID, sensitiveTags, themeOfDef } from './themes';
 
 /**
  * RandomEventGenerator — the scenario engine.
@@ -75,11 +76,16 @@ export function rollLifeEvents(ctx: SimContext, decisions: DecisionMap): Generat
   const { state: s } = ctx;
   const luck = s.traits.luck;
   const freq = ctx.frequency;
-  const caps = CAPS[freq];
+  const caps = { ...CAPS[freq] };
+  if (ctx.controls.decisionFrequency === 'more') caps.dilemma += 1;
   const h = s.history;
   const recentMajor = s.flags.lastMajor !== undefined && s.age - s.flags.lastMajor <= 1;
   const sinceDilemma = h.lastDilemma < 0 ? s.age - 15 : s.age - h.lastDilemma;
-  const spacing = DILEMMA_SPACING[freq];
+  const ctl = ctx.controls;
+  const spacing = DILEMMA_SPACING[freq] * { fewer: 1.6, normal: 1, more: 0.6 }[ctl.decisionFrequency ?? 'normal'];
+  const chaos = { low: 0.6, normal: 1, high: 1.5 }[ctl.unpredictability ?? 'normal'];
+  const disabled = new Set(ctl.disabledThemes ?? []);
+  const excluded = (def: LifeEventDef) => sensitiveTags(def.id).some((tag) => ctl.sensitive?.[tag] === 'exclude');
   const dilemmaPressure = sinceDilemma < 1 ? 0.15 : sinceDilemma < spacing ? 0.5 : Math.min(3, 1 + 0.5 * (sinceDilemma - spacing));
 
   const fired: { def: LifeEventDef; score: number; boosts: ReturnType<typeof oddsFor> }[] = [];
@@ -92,6 +98,7 @@ export function rollLifeEvents(ctx: SimContext, decisions: DecisionMap): Generat
     if (last !== undefined && s.age - last < (def.cooldown ?? DEFAULT_COOLDOWN[def.magnitude])) continue;
     const dilemmaArchetype = hasDilemma(def);
     if (count > 0 && dilemmaArchetype && !def.repeatable) continue; // no repeated dilemmas
+    if (!def.milestone && (disabled.has(themeOfDef(def)) || excluded(def))) continue; // user controls: never a penalty, it simply does not happen
     if (!def.eligible(s, ctx)) continue;
     const scenarios = available(def, s, ctx);
     if (!scenarios.length) continue;
@@ -106,6 +113,7 @@ export function rollLifeEvents(ctx: SimContext, decisions: DecisionMap): Generat
       else if (def.tone === 'negative') p = badOdds(p, luck);
       p *= boosts.factor;
       p *= FREQUENCY[freq];
+      if (def.origin === 'random') p *= chaos;
       if (recentMajor && def.magnitude === 'major') p *= 0.5; // pacing: let lives breathe
       if (count > 0) p *= (dilemmaArchetype ? 0.35 : 0.5) ** count; // archetypes recur only rarely
       const lastCat = h.categories[def.category];
@@ -134,15 +142,24 @@ export function rollLifeEvents(ctx: SimContext, decisions: DecisionMap): Generat
     if (!scenarios.length) continue;
 
     const r = ctx.fortune.fork(`y${s.age}/ev/${def.id}/body`);
-    const cast = castFor(s, ctx.fortune.fork(`y${s.age}/cast/${def.id}`));
+    const cast = castFor(s, ctx.fortune.fork(`y${s.age}/cast/${def.id}`), { lifeKey: ctx.fortune.key, coherent: ctx.coherent });
     const sc = ctx.fortune
       .fork(`y${s.age}/ev/${def.id}/scenario`)
-      .weighted(scenarios.map((x) => ({ value: x, weight: Math.max(0.001, (x.weight?.(s, ctx) ?? 1) * shapeFreshness(s, asks(def, x) ? shapeOf(def, x) : undefined)) })));
-    const text = sc.text(s, ctx, cast, r);
+      .weighted(scenarios.map((x) => ({ value: x, weight: Math.max(0.001, shape(ctx, (x.weight?.(s, ctx) ?? 1) * shapeFreshness(s, asks(def, x) ? shapeOf(def, x) : undefined))) })));
+    const tags = sensitiveTags(def.id);
+    const key = `${def.id}@${s.age}`;
+    if (tags.length && decisions[key] === 'skip') {
+      // Skipped by the user: it does not happen, carries no consequence, and is not served again.
+      s.history.signatures.push(sig(def, sc));
+      s.flags[`ev:${def.id}`] = s.age;
+      continue;
+    }
+    const written = sc.text(s, ctx, cast, r);
+    const soften = tags.find((tag) => ctx.controls.sensitive?.[tag] === 'alternative');
+    const text = soften ? SENSITIVE_BY_ID[soften].alternative : written;
     const response = responseFor(def, sc, s, ctx, cast);
 
     // Dilemmas the user decides pause the simulation until they choose.
-    const key = `${def.id}@${s.age}`;
     let chosen: ResponseOption | undefined;
     let auto = false;
     if (response?.ask) {
@@ -158,6 +175,7 @@ export function rollLifeEvents(ctx: SimContext, decisions: DecisionMap): Generat
             prompt: response.prompt,
             context: text.detail,
             options: response.options.map((o) => ({ id: o.id, label: o.label, summary: o.summary, possibilities: o.possibilities ?? [] })),
+            sensitive: tags.length ? tags : undefined,
           },
         };
       }
@@ -170,7 +188,7 @@ export function rollLifeEvents(ctx: SimContext, decisions: DecisionMap): Generat
     const effects = [...applyEffects(s, def.effects, r), ...applyEffects(s, sc.effects, r)];
     def.apply?.(ctx, r);
     sc.apply?.(ctx, r, cast);
-    syncPeople(s);
+    syncPeople(s, ctx.fortune.key);
     const source = `${ctx.life}-${s.age}-${def.id}`;
     const lasting = [
       ...addLasting(s, def.lasting, def.followUps, source, eventLabel),
@@ -196,7 +214,12 @@ export function rollLifeEvents(ctx: SimContext, decisions: DecisionMap): Generat
       effects,
       lasting,
       photo: def.photo,
+      people: cast.involved.length ? [...cast.involved] : undefined,
+      sensitive: tags.length ? tags : undefined,
     });
+    remember(s, cast.involved, event);
+    const raised = [...(def.followUps ?? []), ...(sc.followUps ?? [])];
+    if (raised.length) event.raises = raised.map((f) => ({ id: f.id, label: eventLabel(f.id), factor: f.factor, until: s.age + f.years }));
     // Point lasting modifiers at the emitted event so later events can cite it.
     for (const m of s.modifiers)
       if (m.source === source) {
@@ -239,9 +262,19 @@ function responseFor(def: LifeEventDef, sc: Scenario, s: LifeState, ctx: SimCont
   return { ...raw, options: options.length ? options : raw.options };
 }
 
+/**
+ * Low unpredictability sharpens weights (more in character); high flattens
+ * them. Square and square root are exactly rounded in every JavaScript engine,
+ * unlike general powers, so replays stay identical across browsers.
+ */
+const shape = (ctx: SimContext, w: number) => {
+  const u = ctx.controls.unpredictability ?? 'normal';
+  return u === 'low' ? w * w : u === 'high' ? Math.sqrt(w) : w;
+};
+
 function pickByDisposition(response: EventResponse, ctx: SimContext, key: string): ResponseOption {
   const r = ctx.fortune.fork(`resp/${key}`);
-  return r.weighted(response.options.map((o) => ({ value: o, weight: Math.max(1, o.affinity(ctx.state, ctx.profile)) })));
+  return r.weighted(response.options.map((o) => ({ value: o, weight: shape(ctx, Math.max(1, o.affinity(ctx.state, ctx.profile))) })));
 }
 
 function applyResponse(ctx: SimContext, def: LifeEventDef, response: EventResponse, o: ResponseOption, trigger: LifeEvent, auto: boolean, key: string, cast: Cast) {
@@ -270,10 +303,15 @@ function applyResponse(ctx: SimContext, def: LifeEventDef, response: EventRespon
     factors: asked ? [] : traits.map((a) => ({ kind: 'disposition' as const, label: `Responded in character: ${ATTR_LABEL[a] ?? a} ${Math.round(s.traits[a])}` })),
   });
   o.apply?.(ctx, r, ev.id, cast);
-  syncPeople(s);
+  syncPeople(s, ctx.fortune.key);
+  if (asked && cast.involved.length) {
+    ev.people = [...cast.involved];
+    remember(s, cast.involved, ev);
+  }
   if (s.track !== trackBefore) s.trackOrigin = ev.id;
   const source = `${ctx.life}-${s.age}-${def.id}-${o.id}`;
   ev.lasting = addLasting(s, o.lasting, o.followUps, source, eventLabel);
+  if (o.followUps?.length) ev.raises = o.followUps.map((f) => ({ id: f.id, label: eventLabel(f.id), factor: f.factor, until: s.age + f.years }));
   for (const m of s.modifiers)
     if (m.source === source) {
       m.source = ev.id;

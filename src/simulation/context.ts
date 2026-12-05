@@ -1,6 +1,6 @@
 import type { Rng } from './rng';
 import type { World, WorldYear } from './world';
-import type { EventFrequency, LifeEvent, LifeId, LifeState, Profile } from './types';
+import type { EventFrequency, LifeEvent, LifeId, LifeState, Profile, SimulationControls } from './types';
 
 /** Everything a system needs to advance one life by one step. */
 export interface SimContext {
@@ -13,8 +13,15 @@ export interface SimContext {
   fortune: Rng;
   /** Events newer than this library version are excluded. */
   libraryVersion: number;
+  /**
+   * Library v5+: the coherent-life systems (people who return, ambitions that
+   * shape choices, ordinary years, extended world) may change outcomes.
+   * Earlier versions keep them as bookkeeping only, so saved lives replay exactly.
+   */
+  coherent: boolean;
   /** Event frequency setting (default 'balanced'). */
   frequency: EventFrequency;
+  controls: SimulationControls;
   emit(event: Omit<LifeEvent, 'id' | 'age'>): LifeEvent;
 }
 

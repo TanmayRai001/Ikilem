@@ -43,6 +43,11 @@ export function DecisionChooser({ pending, lives, onDecide }: Props) {
               <button type="button" className={styles.auto} onClick={() => onDecide(life, pending.dilemmaId, 'auto')} title="Their disposition and values weigh the options; the seed decides.">
                 Let them decide
               </button>
+              {!!pending.sensitive?.length && (
+                <button type="button" className={styles.auto} onClick={() => onDecide(life, pending.dilemmaId, 'skip')} title="Remove this situation from the life. No penalty: it simply does not happen.">
+                  Skip this situation
+                </button>
+              )}
             </div>
           </div>
         ))}

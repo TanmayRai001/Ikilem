@@ -213,7 +213,7 @@ export function advanceCareer(ctx: SimContext) {
 
     case 'between': {
       const record = s.flags.record !== undefined && s.age - s.flags.record < 10 ? 0.22 : 0;
-      const find = goodOdds(0.42 + skill * 0.35 - year.recession * 0.25 - year.disruption * 0.2 - year.technology * 0.08 + (s.flags.exited !== undefined ? 0.2 : 0) - record, luck);
+      const find = goodOdds(0.42 + skill * 0.35 - year.recession * 0.25 - year.disruption * 0.2 - year.technology * 0.08 + (s.flags.exited !== undefined ? 0.2 : 0) - record + (ctx.coherent ? year.employment * 0.12 : 0), luck);
       if (s.flags.exited !== undefined && s.traits.risk > 55 && r.chance(0.35)) {
         setTrack(s, 'founder', 3);
         s.venture = { stage: 'early', years: 0, value: 120000 };
