@@ -1,5 +1,7 @@
 # Ikilem — parallel life simulation
 
+[![CI](https://github.com/TanmayRai001/Ikilem/actions/workflows/ci.yml/badge.svg)](https://github.com/TanmayRai001/Ikilem/actions/workflows/ci.yml)
+
 React 19 + TypeScript + Vite. Three.js for the landing gallery. No router, state or chart libraries.
 
 ```bash
