@@ -1,0 +1,33 @@
+name: Cross-engine replay
+
+# Replays must be identical in every JavaScript engine. This runs the same
+# seeds in Node (V8), Chromium (V8), Firefox (SpiderMonkey) and WebKit (JSC).
+on:
+  push:
+    branches: [main]
+    paths: ['src/simulation/**', 'scripts/browser-replay.mjs', '.github/workflows/browser-replay.yml']
+  pull_request:
+    paths: ['src/simulation/**', 'scripts/browser-replay.mjs', '.github/workflows/browser-replay.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install Playwright browsers
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium firefox webkit
+      - name: Compare engines
+        run: npm run test:browsers
+        env:
+          REQUIRE_BROWSERS: chromium,firefox,webkit
