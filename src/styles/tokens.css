@@ -1,0 +1,59 @@
+/*
+ * Design system — editorial monochrome (reference 02) with photography
+ * graded per reference 05. Colour appears only where it encodes something:
+ * event categories and the two lives.
+ */
+:root {
+  /* Surfaces: warm blacks and stone */
+  --ink: #0b0a09;
+  --ink-2: #110f0e;
+  --charcoal: #181614;
+  --charcoal-2: #221f1c;
+  --rule: rgba(235, 229, 218, 0.1);
+  --rule-strong: rgba(235, 229, 218, 0.22);
+
+  /* Type colours: bone */
+  --ivory: #ebe5da;
+  --ivory-2: #b9b2a5;
+  --ivory-3: #7f786d;
+  --ivory-4: #4c4741;
+
+  /* The two lives */
+  --life-a: #e3d2ae; /* champagne */
+  --life-b: #79b192; /* muted emerald */
+
+  /* Event categories (muted, used on markers only) */
+  --cat-work: #c9a463;
+  --cat-money: #8fa3bd;
+  --cat-relationships: #c98670;
+  --cat-health: #b88aa6;
+  --cat-growth: #8f88c9;
+
+  --good: #8fa57f;
+  --bad: #c2735c;
+  --world: #9a8f7c;
+
+  /* Type */
+  --display: 'Bodoni Moda Variable', 'Didot', 'Bodoni 72', Georgia, serif;
+  --serif: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
+  --sans: 'Inter Tight Variable', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --fs-micro: 10px;
+  --fs-small: 12px;
+  --fs-body: 16px;
+  --fs-lead: clamp(18px, 1.45vw, 22px);
+  --fs-h2: clamp(30px, 3.4vw, 54px);
+  --fs-editorial: clamp(52px, 8.2vw, 148px);
+  --fs-display: clamp(30px, 4.6vw, 104px); /* landing monospace heading */
+
+  --track-caps: 0.2em;
+
+  /* Space */
+  --edge: clamp(20px, 5.6vw, 112px);
+  --gap: clamp(16px, 2vw, 32px);
+  --section: clamp(64px, 9vw, 144px);
+
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-cine: cubic-bezier(0.65, 0, 0.15, 1);
+}

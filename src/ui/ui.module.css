@@ -1,0 +1,103 @@
+/* Small shared primitives */
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: var(--fs-micro);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ivory-2);
+}
+.track {
+  position: relative;
+  width: 30px;
+  height: 14px;
+  border: 1px solid var(--rule-strong);
+  transition: border-color 0.3s;
+}
+.knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 8px;
+  height: 8px;
+  background: var(--ivory-3);
+  transition: transform 0.35s var(--ease), background 0.3s;
+}
+.toggle[aria-checked='true'] .knob {
+  transform: translateX(16px);
+  background: var(--ivory);
+}
+.toggle[aria-checked='true'] .track {
+  border-color: var(--ivory-2);
+}
+.toggle:hover .track {
+  border-color: var(--ivory-2);
+}
+
+.seed {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--rule-strong);
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+  letter-spacing: 0.06em;
+}
+.seed input {
+  width: 12.5ch;
+  background: transparent;
+  border: 0;
+  padding: 7px 10px;
+  text-transform: uppercase;
+  outline: none;
+}
+.seed input:focus {
+  background: var(--charcoal);
+}
+.seed button {
+  padding: 0 10px;
+  border-left: 1px solid var(--rule-strong);
+  color: var(--ivory-2);
+  transition: color 0.2s, background 0.2s;
+}
+.seed button:hover {
+  color: var(--ivory);
+  background: var(--charcoal);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 16px 20px;
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  border: 1px solid var(--rule-strong);
+  transition: background 0.3s var(--ease), color 0.3s, border-color 0.3s;
+  text-decoration: none;
+}
+.button:hover {
+  border-color: var(--ivory-2);
+  background: var(--charcoal);
+}
+.primary {
+  background: var(--ivory);
+  color: var(--ink);
+  border-color: var(--ivory);
+}
+.primary:hover {
+  background: #fff;
+  color: var(--ink);
+}
+.arrow {
+  transition: transform 0.4s var(--ease);
+}
+.button:hover .arrow {
+  transform: translateX(4px);
+}
