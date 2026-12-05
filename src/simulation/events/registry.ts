@@ -1,4 +1,9 @@
-import type { LifeEventDef, Scenario } from './types';
+import type { FollowUp, LastingSpec, LifeEventDef, ResponseOption, Scenario } from './types';
+import { LASTING_KEYS } from './effects';
+import { SKIP_EVENT } from '../types';
+import { referencedEventIds } from './themes';
+import { LIBRARY_VERSION } from '../version';
+import { END_AGE, START_AGE } from '../profile';
 import { RELATIONSHIP_EVENTS } from './library/relationships';
 import { CAREER_EVENTS } from './library/career';
 import { PERSONAL_EVENTS } from './library/personal';
@@ -56,31 +61,58 @@ export const EVENT_BY_ID: Record<string, LifeEventDef> = Object.fromEntries(EVEN
 export const eventLabel = (id: string) => EVENT_BY_ID[id]?.label ?? id;
 
 /** Structural checks, run by the test suite. Returns a list of problems. */
-export function validateLibrary(): string[] {
+export function validateLibrary(library: LifeEventDef[] = EVENT_LIBRARY): string[] {
   const problems: string[] = [];
+  const ids = new Set(library.map((e) => e.id));
   const seen = new Set<string>();
-  for (const e of EVENT_LIBRARY) {
+  const checkFollowUps = (where: string, list: FollowUp[] | undefined) => {
+    for (const f of list ?? []) {
+      if (!ids.has(f.id)) problems.push(`${where}: unknown follow-up ${f.id}`);
+      if (!(f.factor > 0)) problems.push(`${where}: follow-up ${f.id} needs a positive factor`);
+      if (!(f.years >= 1)) problems.push(`${where}: follow-up ${f.id} needs at least one year`);
+    }
+  };
+  const checkLasting = (where: string, list: LastingSpec[] | undefined) => {
+    for (const l of list ?? []) {
+      if (!LASTING_KEYS.has(l.key)) problems.push(`${where}: lasting effect on unknown key ${l.key}`);
+      if (!(l.years >= 1)) problems.push(`${where}: lasting effect on ${l.key} needs at least one year`);
+    }
+  };
+  const checkOptions = (where: string, options: ResponseOption[]) => {
+    const optIds = options.map((o) => o.id);
+    if (options.length < 2) problems.push(`${where}: a dilemma needs at least two options`);
+    if (new Set(optIds).size !== optIds.length) problems.push(`${where}: duplicate option ids`);
+    if (optIds.includes(SKIP_EVENT) || optIds.includes('auto')) problems.push(`${where}: option ids '${SKIP_EVENT}' and 'auto' are reserved`);
+    for (const o of options) {
+      checkFollowUps(`${where}/${o.id}`, o.followUps);
+      checkLasting(`${where}/${o.id}`, o.lasting);
+    }
+  };
+
+  for (const e of library) {
     if (seen.has(e.id)) problems.push(`duplicate id ${e.id}`);
     seen.add(e.id);
+    const since = e.since ?? 1;
+    if (!Number.isInteger(since) || since < 1 || since > LIBRARY_VERSION) problems.push(`${e.id}: library version ${since} is outside 1..${LIBRARY_VERSION}`);
     if (e.ages[0] > e.ages[1]) problems.push(`${e.id}: bad age range`);
+    if (e.ages[1] < START_AGE || e.ages[0] > END_AGE) problems.push(`${e.id}: age window ${e.ages[0]}-${e.ages[1]} never overlaps ${START_AGE}-${END_AGE}`);
     if (!e.photo.length) problems.push(`${e.id}: no photograph`);
     if (!e.scenarios?.length) problems.push(`${e.id}: no scenarios`);
-    const ids = new Set<string>();
+    checkFollowUps(e.id, e.followUps);
+    checkLasting(e.id, e.lasting);
+    if (e.response) checkOptions(`${e.id}/response`, e.response.options);
+    const scIds = new Set<string>();
     for (const sc of e.scenarios ?? []) {
-      if (ids.has(sc.id)) problems.push(`${e.id}: duplicate scenario ${sc.id}`);
-      ids.add(sc.id);
+      if (scIds.has(sc.id)) problems.push(`${e.id}: duplicate scenario ${sc.id}`);
+      scIds.add(sc.id);
+      checkFollowUps(`${e.id}/${sc.id}`, sc.followUps);
+      checkLasting(`${e.id}/${sc.id}`, sc.lasting);
       if (sc.dilemma) {
-        if (sc.dilemma.options.length < 2) problems.push(`${e.id}/${sc.id}: a dilemma needs at least two options`);
-        const optIds = sc.dilemma.options.map((o) => o.id);
-        if (new Set(optIds).size !== optIds.length) problems.push(`${e.id}/${sc.id}: duplicate option ids`);
+        if (!sc.dilemma.shape.trim()) problems.push(`${e.id}/${sc.id}: a dilemma needs a shape`);
+        checkOptions(`${e.id}/${sc.id}`, sc.dilemma.options);
       }
     }
-    const refs = [
-      ...(e.followUps ?? []),
-      ...(e.response?.options.flatMap((o) => o.followUps ?? []) ?? []),
-      ...(e.scenarios ?? []).flatMap((sc) => [...(sc.followUps ?? []), ...(sc.dilemma?.options.flatMap((o) => o.followUps ?? []) ?? [])]),
-    ];
-    for (const f of refs) if (!EVENT_BY_ID[f.id]) problems.push(`${e.id}: unknown follow-up ${f.id}`);
   }
+  for (const id of referencedEventIds()) if (!ids.has(id) && library === EVENT_LIBRARY) problems.push(`themes.ts names unknown event ${id}`);
   return problems;
 }

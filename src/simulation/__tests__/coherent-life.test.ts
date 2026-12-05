@@ -6,7 +6,7 @@ import { prioritiesByStage, topAmbitions } from '../ambitions';
 import { EVENT_BY_ID } from '../events/registry';
 import { sensitiveTags, themeOfDef } from '../events/themes';
 import { DEFAULT_PROFILE, DEFAULT_SETTINGS } from '../profile';
-import type { DecisionMap, LifeResult, SimulationSettings } from '../types';
+import { SKIP_EVENT, type DecisionMap, type LifeResult, type SimulationSettings } from '../types';
 
 const AUTO: DecisionMap = { '*': 'auto' };
 const SEEDS = Array.from({ length: 20 }, (_, i) => `COHERENT-${i * 31}`);
@@ -159,7 +159,7 @@ describe('controls and sensitive content', () => {
       const e = base.events.find((x) => x.sensitive?.length && x.defId);
       if (!e) continue;
       const key = `${e.defId}@${e.age}`;
-      const skipped = simulateLife(DEFAULT_PROFILE, S(seed), 'A', { ...AUTO, [key]: 'skip' });
+      const skipped = simulateLife(DEFAULT_PROFILE, S(seed), 'A', { ...AUTO, [key]: SKIP_EVENT });
       expect(skipped.events.some((x) => x.defId === e.defId && x.age === e.age)).toBe(false);
       expect(JSON.stringify(skipped.events.filter((x) => x.age < e.age))).toEqual(JSON.stringify(base.events.filter((x) => x.age < e.age)));
       // No penalty: the event's own effects are absent that year.

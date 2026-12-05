@@ -102,6 +102,12 @@ export type EventFrequency = 'quiet' | 'balanced' | 'eventful';
  */
 export type DecisionMap = Partial<Record<string, string>>;
 
+/**
+ * Decision value meaning "skip this sensitive event": it does not happen and
+ * carries no consequence. Reserved: no dilemma option may use it.
+ */
+export const SKIP_EVENT = '__skip__';
+
 /* -------------------------------------------------------------------- state */
 
 export type Track =

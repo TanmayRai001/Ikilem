@@ -2,7 +2,7 @@ import { badOdds, goodOdds, type SimContext } from '../context';
 import { powInt } from '../math';
 import { castFor, remember, syncPeople, type Cast } from '../people';
 import type { Rng } from '../rng';
-import type { DecisionMap, EventFactor, EventFrequency, LifeEvent, LifeState, PendingDilemma } from '../types';
+import { SKIP_EVENT, type DecisionMap, type EventFactor, type EventFrequency, type LifeEvent, type LifeState, type PendingDilemma } from '../types';
 import { EVENT_LIBRARY, eventLabel } from './registry';
 import { addLasting, applyEffects, oddsFor } from './effects';
 import { react } from './resolve';
@@ -149,7 +149,7 @@ export function rollLifeEvents(ctx: SimContext, decisions: DecisionMap): Generat
       .weighted(scenarios.map((x) => ({ value: x, weight: Math.max(0.001, shape(ctx, (x.weight?.(s, ctx) ?? 1) * shapeFreshness(s, asks(def, x) ? shapeOf(def, x) : undefined))) })));
     const tags = sensitiveTags(def.id);
     const key = `${def.id}@${s.age}`;
-    if (tags.length && decisions[key] === 'skip') {
+    if (tags.length && decisions[key] === SKIP_EVENT) {
       // Skipped by the user: it does not happen, carries no consequence, and is not served again.
       s.history.signatures.push(sig(def, sc));
       s.flags[`ev:${def.id}`] = s.age;
