@@ -1,0 +1,249 @@
+.page {
+  min-height: 100vh;
+  padding: clamp(16px, 3.5vw, 56px) clamp(16px, 6vw, 112px) 80px;
+  background: var(--ink);
+}
+.top {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ivory-3);
+}
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: clamp(24px, 5vw, 80px);
+  align-items: end;
+  margin: clamp(40px, 8vw, 110px) 0 clamp(40px, 6vw, 90px);
+}
+.kicker {
+  color: var(--ivory-3);
+}
+.title {
+  margin: 18px 0 24px;
+  font-size: clamp(54px, 9vw, 150px);
+  line-height: 0.9;
+}
+.title em {
+  display: block;
+  font-style: italic;
+}
+.lede {
+  max-width: 54ch;
+  color: var(--ivory-2);
+  font-size: 17px;
+  line-height: 1.6;
+}
+.figure {
+  margin: 0;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+.figure img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.notYet {
+  border-top: 1px solid var(--rule);
+  padding: 32px 0;
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  color: var(--ivory-2);
+  font-family: var(--serif);
+  font-size: 24px;
+}
+.section {
+  border-top: 1px solid var(--rule);
+  padding: clamp(28px, 4vw, 56px) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 2.2fr);
+  gap: clamp(20px, 4vw, 64px);
+}
+.sectionHead h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(26px, 2.6vw, 40px);
+  line-height: 1.05;
+  margin: 8px 0 10px;
+}
+.sectionHead p {
+  color: var(--ivory-3);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.index {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--ivory-3);
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 48px);
+}
+.column {
+  min-width: 0;
+}
+.column[data-life='A'] {
+  --lc: var(--life-a);
+}
+.column[data-life='B'] {
+  --lc: var(--life-b);
+}
+.lifeTag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lc);
+}
+.lifeTag i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lc);
+}
+.none,
+.note {
+  color: var(--ivory-3);
+  font-style: italic;
+  font-size: 14px;
+}
+.note {
+  margin-top: 10px;
+}
+.facts div {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.facts dt {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ivory-3);
+}
+.facts dd {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 18px;
+}
+.events,
+.spans,
+.growth,
+.unresolved {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.events li,
+.spans li,
+.growth li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.events li strong {
+  font-weight: 400;
+}
+.events li em {
+  color: var(--ivory-3);
+}
+.events li[data-tone='negative'] strong {
+  color: var(--ivory-2);
+}
+.events li[data-tone='positive'] .age {
+  color: var(--lc);
+}
+.age {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--ivory-3);
+  padding-top: 2px;
+}
+.growth li {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.unresolved li {
+  padding: 6px 0 6px 16px;
+  position: relative;
+  font-size: 15px;
+}
+.unresolved li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 14px;
+  width: 6px;
+  height: 1px;
+  background: var(--lc);
+}
+.chapters {
+  display: grid;
+  gap: 22px;
+}
+.chapterHead {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ivory-3);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+}
+.journey {
+  margin: 0;
+}
+.journey svg {
+  width: 100%;
+  height: 110px;
+  overflow: visible;
+}
+.journey path {
+  fill: none;
+  stroke: var(--lc);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.zero {
+  stroke: var(--rule-strong);
+  stroke-dasharray: 2 4;
+  vector-effect: non-scaling-stroke;
+}
+.journey figcaption {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--ivory-3);
+}
+.footnote {
+  margin-top: 40px;
+  font-size: 12px;
+  color: var(--ivory-4);
+}
+@media (max-width: 900px) {
+  .intro,
+  .section {
+    grid-template-columns: 1fr;
+  }
+  .figure {
+    aspect-ratio: 16 / 9;
+  }
+}
+@media (max-width: 600px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}
