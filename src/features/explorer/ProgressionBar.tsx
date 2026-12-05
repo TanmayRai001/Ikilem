@@ -53,9 +53,9 @@ export function ProgressionBar({ age, birthYear, pending, complete, live, auto, 
             <label className={styles.speed}>
               <span className="visually-hidden">Simulation speed</span>
               <select value={speed} onChange={(e) => onSpeed(e.target.value as Props['speed'])} aria-label="Simulation speed">
-                <option value="slow">Slow</option>
-                <option value="normal">Normal</option>
-                <option value="fast">Fast</option>
+                <option value="slow">Slow pace</option>
+                <option value="normal">Normal pace</option>
+                <option value="fast">Fast pace</option>
               </select>
             </label>
           </>
