@@ -10,5 +10,10 @@ export default defineConfig({
       output: { manualChunks: (id) => (id.includes('node_modules/three') ? 'three' : undefined) },
     },
   },
-  test: { include: ['src/**/*.test.ts'] },
+  test: {
+    include: ['src/**/*.test.ts'],
+    // Many tests simulate hundreds of 80-year lives; shared CI runners are
+    // several times slower than a laptop, so the 5 s default is too tight.
+    testTimeout: 30_000,
+  },
 });
