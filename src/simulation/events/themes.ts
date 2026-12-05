@@ -55,3 +55,6 @@ const TAGS: Record<string, SensitiveTag[]> = {
   betrayal: ['betrayal'], 'friend-betrayal': ['betrayal'], 'dishonesty-discovered': ['betrayal'],
 };
 export const sensitiveTags = (defId: string): SensitiveTag[] => TAGS[defId] ?? [];
+
+/** Every event id these tables name, so validation can check they all exist. */
+export const referencedEventIds = (): string[] => [...CRIME, ...SOCIAL, ...Object.keys(TAGS)];

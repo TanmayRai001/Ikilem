@@ -1,6 +1,7 @@
 import type { FollowUp, LastingSpec, LifeEventDef, ResponseOption, Scenario } from './types';
 import { LASTING_KEYS } from './effects';
 import { SKIP_EVENT } from '../types';
+import { referencedEventIds } from './themes';
 import { LIBRARY_VERSION } from '../version';
 import { END_AGE, START_AGE } from '../profile';
 import { RELATIONSHIP_EVENTS } from './library/relationships';
@@ -112,5 +113,6 @@ export function validateLibrary(library: LifeEventDef[] = EVENT_LIBRARY): string
       }
     }
   }
+  for (const id of referencedEventIds()) if (!ids.has(id) && library === EVENT_LIBRARY) problems.push(`themes.ts names unknown event ${id}`);
   return problems;
 }
