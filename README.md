@@ -12,7 +12,7 @@ npm run test:browsers  # same seeds in Node vs Chromium/Firefox/WebKit (needs Pl
 npm run build      # typecheck + production build
 ```
 
-Technical architecture, schema, contracts, risks: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (§13: scenario engine). Engine demonstration: `npm run demo`. Seed variety report: `npm run report` → [`docs/SEED_REPORT.md`](docs/SEED_REPORT.md).
+Planned work: [`docs/ROADMAP.md`](docs/ROADMAP.md). Technical architecture, schema, contracts, risks: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (§13: scenario engine). Engine demonstration: `npm run demo`. Seed variety report: `npm run report` → [`docs/SEED_REPORT.md`](docs/SEED_REPORT.md).
 
 ## Structure
 
