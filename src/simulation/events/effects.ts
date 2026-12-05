@@ -145,6 +145,9 @@ export function addLasting(
 
 const DRIFT_KEYS = new Set<string>(['mood', 'stress', 'health', 'social', 'motivation', 'growth', 'coping', 'quality', 'workConflict', 'family', 'expectation']);
 
+/** Keys a lasting effect may use: yearly stat drifts, or extra yearly costs. */
+export const LASTING_KEYS: ReadonlySet<string> = new Set([...DRIFT_KEYS, 'expenses']);
+
 /** Yearly: apply stat drifts from active modifiers and drop expired ones. */
 export function tickModifiers(s: LifeState) {
   s.modifiers = s.modifiers.filter((m) => m.until >= s.age);
