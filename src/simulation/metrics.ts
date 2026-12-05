@@ -1,4 +1,4 @@
-import { clamp } from './math';
+import { clamp, tanhExact } from './math';
 import { netWorthOf } from './state';
 import type { LifeState, MetricKey, Metrics, Profile } from './types';
 
@@ -20,7 +20,7 @@ export const METRICS: MetricMeta[] = [
   { key: 'fulfilment', label: 'Life fulfilment', short: 'Fulfilment', description: 'How well life matches what this person values.' },
 ];
 
-const tanh = Math.tanh;
+const tanh = tanhExact; // engine-independent, unlike Math.tanh
 
 function careerScore(s: LifeState): number {
   switch (s.track) {
