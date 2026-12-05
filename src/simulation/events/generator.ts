@@ -1,4 +1,5 @@
 import { badOdds, goodOdds, type SimContext } from '../context';
+import { powInt } from '../math';
 import { castFor, remember, syncPeople, type Cast } from '../people';
 import type { Rng } from '../rng';
 import type { DecisionMap, EventFactor, EventFrequency, LifeEvent, LifeState, PendingDilemma } from '../types';
@@ -115,7 +116,7 @@ export function rollLifeEvents(ctx: SimContext, decisions: DecisionMap): Generat
       p *= FREQUENCY[freq];
       if (def.origin === 'random') p *= chaos;
       if (recentMajor && def.magnitude === 'major') p *= 0.5; // pacing: let lives breathe
-      if (count > 0) p *= (dilemmaArchetype ? 0.35 : 0.5) ** count; // archetypes recur only rarely
+      if (count > 0) p *= powInt(dilemmaArchetype ? 0.35 : 0.5, count); // archetypes recur only rarely
       const lastCat = h.categories[def.category];
       if (lastCat !== undefined) p *= s.age - lastCat <= 1 ? 0.6 : s.age - lastCat <= 2 ? 0.8 : 1; // variety of life areas
       const asking = scenarios.filter((sc) => asks(def, sc));

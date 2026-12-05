@@ -406,7 +406,7 @@ life/<SEED>/<A|B>                   personal fortune, independent per life
 
 ### 4.4 Determinism rules (enforced by review and tests; lint rule proposed in §10)
 
-Inside `src/simulation`: no `Math.random`, `Date`, `performance`, locale-dependent formatting in logic, or `Math.pow/exp/log/sin…` (their precision is implementation-defined; `careers.ts` now uses exact repeated multiplication). Sorting relies on ES2019 stable sort. Integer-like object keys are never iterated for logic.
+Inside `src/simulation`: no `Math.random`, `Date`, `performance`, locale-dependent formatting in logic, `**`, or `Math.pow/exp/log/tanh…` (their precision is implementation-defined). Use `powInt`, `expExact` and `tanhExact` from `math.ts`, which use basic arithmetic only. `__tests__/determinism-guard.test.ts` enforces this on every test run. Sorting relies on ES2019 stable sort. Integer-like object keys are never iterated for logic.
 
 ---
 
@@ -534,7 +534,7 @@ Same character + seed + library version + engine version + decisions + progress 
 
 To add next (in priority order):
 1. **Cross-engine replay**: run the fixture seeds in Chromium via Playwright and compare fingerprints with Node; add WebKit/Firefox in CI.
-2. **Lint guard**: ESLint `no-restricted-properties` / `no-restricted-globals` for `Math.random`, `Math.pow`, `Date` in `src/simulation/**`.
+2. ~~**Lint guard**~~ — done: `determinism-guard.test.ts` scans the engine source on every run.
 3. **Extend library validation**: `validateLibrary()` already runs in `life-events.test.ts` (unique ids, age ranges, photographs, follow-up targets); add `since ≤ LIBRARY_VERSION`, age windows that overlap 0..80, and that every `p:<id>` lasting key names a real event.
 4. **Golden fixtures per library version** (v1, v2, v3) so each historical library replays.
 5. **Property-based tests** (fast-check) over random characters and decision maps for the invariants above.
