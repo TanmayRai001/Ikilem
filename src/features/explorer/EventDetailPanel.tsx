@@ -1,6 +1,6 @@
 import { forwardRef, useMemo } from 'react';
 import {
-  chainFor, consequencesOf, decisionContext, followOns, recordAtOrBefore,
+  SKIP_EVENT, chainFor, consequencesOf, decisionContext, followOns, recordAtOrBefore,
   type Attributes, type LifeId, type SimulationResult,
 } from '../../simulation';
 import { categoryColor, categoryLabel, ORIGIN_EXPLAINED, ORIGIN_LABEL } from './categories';
@@ -195,7 +195,7 @@ export const EventDetailPanel = forwardRef<HTMLElement, Props>(function EventDet
               <section>
                 <h3 className={styles.sectionLabel}>Content note</h3>
                 <p className={styles.originNote}>This moment touches on {event.sensitive.join(', ').replace(/-/g, ' ')}. You can remove it from this life without any penalty.</p>
-                <button type="button" className={styles.revise} onClick={() => onDecide(item.life, `${event.defId}@${event.age}`, 'skip')}>Skip this event</button>
+                <button type="button" className={styles.revise} onClick={() => onDecide(item.life, `${event.defId}@${event.age}`, SKIP_EVENT)}>Skip this event</button>
               </section>
             )}
 
