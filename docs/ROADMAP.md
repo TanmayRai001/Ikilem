@@ -7,10 +7,10 @@ Work is done one item at a time: an issue, a branch with small focused commits, 
 - [x] Determinism guard for engine code; exact `powInt`/`expExact`/`tanhExact` (#2)
 - [x] Cross-engine replay check: Node vs Chromium, Firefox and WebKit (#3)
 - [x] Stricter event library validation; fixed a skip-marker collision (#4)
+- [x] Golden replay fixtures for every library version v1–v5 (#11)
 
 ## Next
 Quality and safety
-- [ ] Golden replay fixtures for every library version (v1–v5)
 - [ ] Property-based tests for state invariants over random characters and decisions
 - [ ] Tail test: limit clusters of major negative events within a decade (risk R4)
 - [ ] End-to-end test: skipping a sensitive event from the timeline, desktop and mobile
