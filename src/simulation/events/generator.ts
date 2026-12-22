@@ -37,6 +37,10 @@ const FREQUENCY: Record<EventFrequency, number> = { quiet: 0.65, balanced: 1, ev
 /** Years between dilemmas the generator aims for; dilemmas become likelier the longer it has been. */
 const DILEMMA_SPACING: Record<EventFrequency, number> = { quiet: 4, balanced: 2.5, eventful: 1.6 };
 const DEFAULT_COOLDOWN = { minor: 3, notable: 6, major: 10 } as const;
+/** Library v6: a misfortune this soon after others is less likely, so bad luck rarely piles up (risk R4). */
+const HARDSHIP_WINDOW = 10;
+const HARDSHIP_DAMPING = 0.6;
+const HARDSHIP_LOAD = { major: 1, notable: 0.5, minor: 0 } as const;
 /** A dilemma shape asked within this many years is strongly discouraged. */
 const SHAPE_MEMORY = 8;
 
@@ -116,6 +120,10 @@ export function rollLifeEvents(ctx: SimContext, decisions: DecisionMap): Generat
       p *= FREQUENCY[freq];
       if (def.origin === 'random') p *= chaos;
       if (recentMajor && def.magnitude === 'major') p *= 0.5; // pacing: let lives breathe
+      if (ctx.libraryVersion >= 6 && def.tone === 'negative' && def.magnitude !== 'minor') {
+        const load = h.hardships.reduce((sum, x) => (s.age - x.age < HARDSHIP_WINDOW ? sum + x.load : sum), 0);
+        p /= 1 + HARDSHIP_DAMPING * load;
+      }
       if (count > 0) p *= powInt(dilemmaArchetype ? 0.35 : 0.5, count); // archetypes recur only rarely
       const lastCat = h.categories[def.category];
       if (lastCat !== undefined) p *= s.age - lastCat <= 1 ? 0.6 : s.age - lastCat <= 2 ? 0.8 : 1; // variety of life areas
@@ -231,6 +239,7 @@ export function rollLifeEvents(ctx: SimContext, decisions: DecisionMap): Generat
     h.signatures.push(sig(def, sc));
     h.count[def.id] = (h.count[def.id] ?? 0) + 1;
     h.categories[def.category] = s.age;
+    if ((sc.tone ?? def.tone) === 'negative' && HARDSHIP_LOAD[def.magnitude] > 0) h.hardships.push({ age: s.age, load: HARDSHIP_LOAD[def.magnitude] });
     if (chosen && response) {
       if (response.ask) {
         const shape = shapeOf(def, sc);

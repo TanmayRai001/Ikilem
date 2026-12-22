@@ -513,7 +513,7 @@ Same character + seed + library version + engine version + decisions + progress 
 
 ### 9.5 Versioning policy
 * `LIBRARY_VERSION` rises when events are **added**; each event has `since`. A simulation never sees events newer than its own version.
-* `legacy-replay.test.ts` pins fingerprints for four seeds at every library version (v1–v5), and checks no version emits a later version's events. Adding library version N+1 means adding its golden row.
+* `legacy-replay.test.ts` pins fingerprints for four seeds at every library version (v1–v6), and checks no version emits a later version's events. Adding library version N+1 means adding its golden row.
 * `ENGINE_VERSION` (semver) rises whenever any rule change can alter outcomes, including edits to existing events. Pinned fixtures fail when that happens, forcing the bump.
 * For long-lived saves, the server keeps a gzip of the exact result in `simulation_archives`, so an old simulation can always be **shown** exactly even when it can no longer be **re-run** exactly by the new engine. (Keeping every historical engine bundle runnable is the alternative; it is heavier and not recommended before there are real users.)
 
@@ -580,7 +580,7 @@ To add next (in priority order):
 | R1 | Cross-browser floating-point divergence breaks replay | High | Only basic IEEE ops in the engine, enforced by `determinism-guard.test.ts`; `scripts/browser-replay.mjs` checks Node against Chromium, Firefox and WebKit in CI. |
 | R2 | Rule edits silently changing saved lives | High | Fixtures + strengthened fingerprint force an `ENGINE_VERSION` bump; archive table. |
 | R3 | Caps make events interact: a new event can displace another that year | Medium | Accepted (draws stay stable; only selection changes). Library additions bump `LIBRARY_VERSION`, so old saves are unaffected. |
-| R4 | Cascading misfortune in a minority of seeds (e.g. demo seed ALPHA-0001: debt, illness, poverty and a layoff by 22) | Medium | Averages pass, tails are heavy. Add tail tests and stronger damping after consecutive negative majors. |
+| R4 | Cascading misfortune in a minority of seeds (e.g. demo seed ALPHA-0001: debt, illness, poverty and a layoff by 22) | Medium | Mitigated in library v6 (engine 5.1): a major or notable negative archetype is divided by `1 + 0.6 × hardship load` of the last ten years (major 1, notable 0.5). Over 200 lives the share with five or more major misfortunes in a decade fell from 4% to 1% and the worst case from 8 to 5; `tail.test.ts` guards it. Older library versions replay unchanged. |
 | R5 | Event density/melodrama vs "quiet years" feel | Medium | Measured share of quiet years; tune weights with distribution tests, not by eye. |
 | R6 | Recomputing from birth on every step | Low now (13.6 ms) | Web Worker; memoise per-life prefix by (inputs up to age X). |
 | R7 | Sensitive themes (addiction, crime, depression) | Medium | Banned-term test, recovery paths, no glorification; human editorial review of all new event text. |

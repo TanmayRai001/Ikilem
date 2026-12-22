@@ -232,6 +232,8 @@ export interface LifeHistory {
   /** Age of the most recent dilemma (-1 = none yet). */
   lastDilemma: number;
   dilemmas: number;
+  /** Ages of major and notable misfortunes from the library (library v6+ uses them to damp clusters). */
+  hardships: { age: number; load: number }[];
 }
 
 /**
