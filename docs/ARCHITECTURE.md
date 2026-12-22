@@ -521,6 +521,8 @@ Same character + seed + library version + engine version + decisions + progress 
 
 ## 10. Testing plan
 
+> `properties.test.ts` generates cases from a seeded `Rng` (no extra dependency): random profiles, library versions, frequencies and controls, with every dilemma answered at random. Failures name their case number and reproduce exactly.
+
 | Level | What | Status |
 | --- | --- | --- |
 | Unit | RNG determinism and independence; luck bounds; effects/modifiers; caps | Covered inside engine/life-event tests |
