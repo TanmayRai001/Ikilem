@@ -513,6 +513,7 @@ Same character + seed + library version + engine version + decisions + progress 
 
 ### 9.5 Versioning policy
 * `LIBRARY_VERSION` rises when events are **added**; each event has `since`. A simulation never sees events newer than its own version.
+* `legacy-replay.test.ts` pins fingerprints for four seeds at every library version (v1–v5), and checks no version emits a later version's events. Adding library version N+1 means adding its golden row.
 * `ENGINE_VERSION` (semver) rises whenever any rule change can alter outcomes, including edits to existing events. Pinned fixtures fail when that happens, forcing the bump.
 * For long-lived saves, the server keeps a gzip of the exact result in `simulation_archives`, so an old simulation can always be **shown** exactly even when it can no longer be **re-run** exactly by the new engine. (Keeping every historical engine bundle runnable is the alternative; it is heavier and not recommended before there are real users.)
 
