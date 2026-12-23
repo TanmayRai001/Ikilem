@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { useLab } from '../../app/store';
+import { isCharacterLocked, useLab } from '../../app/store';
 import {
   ATTRIBUTES, EDUCATION_OPPORTUNITY, EXPECTATIONS, EXPOSURE, HOUSEHOLD_INCOME, HOUSEHOLD_STRUCTURE, INVOLVEMENT, SETTINGS,
   EVENT_FREQUENCY, SENSITIVE, SOCIAL_ENVIRONMENT, SUPPORT, THEMES, VALUES, checkReplay, createRecord, createSeed, fictionalName,
@@ -66,12 +66,18 @@ export default function ProfilePage() {
   const { profile, settings } = state;
   const setAttr = useCallback((key: AttributeKey, value: number) => dispatch({ type: 'attribute', key, value }), [dispatch]);
   const started = state.progressAge > 0;
+  const locked = isCharacterLocked(state);
   const luck = useMemo(() => ATTRIBUTES.find((a) => a.key === 'luck')!, []);
   const group = (g: string) => ATTRIBUTES.filter((a) => a.group === g && a.key !== 'luck');
 
   const save = () => {
     const name = `${profile.name || 'Unnamed'} — ${settings.masterSeed}`;
     dispatch({ type: 'save', record: createRecord(name, profile, settings, state.decisions, state.progressAge) });
+  };
+  // Edit as a new simulation: keep this one in the saved list, then start again from birth with the character unlocked.
+  const fork = () => {
+    const name = `${profile.name || 'Unnamed'} — ${settings.masterSeed} (age ${state.progressAge})`;
+    dispatch({ type: 'fork', record: createRecord(name, profile, settings, state.decisions, state.progressAge) });
   };
 
   return (
@@ -105,6 +111,16 @@ export default function ProfilePage() {
 
       <div className={styles.grid}>
         <div className={styles.form}>
+          {locked && (
+            <div className={styles.lockNote} role="status">
+              <p>
+                <b>This character is locked.</b> Both lives have begun, and changing who they are would rewrite years you have already seen.
+                To try a different character, edit it as a new simulation: this one is kept in your saved list, and you start again from birth with the same seed.
+              </p>
+              <button type="button" className="caps hairline-link" onClick={fork}>Edit as a new simulation</button>
+            </div>
+          )}
+          <fieldset className={styles.characterFields} disabled={locked}>
           <Section index="02" title="Identity">
             <div className={styles.nameRow}>
               <label className={styles.choiceLabel} htmlFor="name">Name</label>
@@ -197,6 +213,7 @@ export default function ProfilePage() {
           <Section index="08" title="Raised to value" note="What their family teaches them matters most. It shapes how they choose, and it can change.">
             <ChoiceGroup label="Core value" options={VALUES} value={profile.value} onChange={(value) => dispatch({ type: 'profile', patch: { value } })} variant="tiles" />
           </Section>
+          </fieldset>
 
           <Section index="09" title="How life unfolds" note="These shape the simulation and are saved with the seed, so a replay uses the same settings.">
             <ChoiceGroup label="Unpredictability" options={UNPREDICTABILITY} value={settings.controls?.unpredictability ?? 'normal'} onChange={(unpredictability) => dispatch({ type: 'controls', patch: { unpredictability } })} />

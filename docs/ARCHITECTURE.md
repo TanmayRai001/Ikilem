@@ -567,7 +567,7 @@ To add next (in priority order):
 | --- | --- | --- | --- |
 | M1 | User decisions in childhood | None before 18; childhood is automatic and character-driven. | Decide whether parents' choices (moving, schooling) are user decisions. Engine supports it (dilemma windows). |
 | M2 | Breadth of decisions across adulthood | 6 life dilemmas (one-time each) + 5 asked responses. Dilemma ids are once per life. | Add recurring dilemmas keyed `id@age` like responses; target ~20 decision points over a life. |
-| M3 | Editing the character after progress | Allowed; lives silently recompute. | Lock the character once progress > 0; "edit" forks a new simulation (copy-on-write in the schema). |
+| M3 | Editing the character after progress | **Resolved.** The character form is locked once progress > 0 and the store ignores character edits; "Edit as a new simulation" saves the current one and returns to birth with the same character and seed, unlocked. Settings and content controls stay editable. | Server schema: copy-on-write (§2.2). |
 | M4 | Relationships as people | Partner/children are a status, quality and a count. | RelationshipManager entities (partner, children with ages, close friends, parents' health) — needed for richer retrospectives. |
 | M5 | Money in real terms | No inflation or currency; amounts are constant dollars. | State "today's money" in the UI, or add per-setting currency. |
 | M6 | Decision revision semantics | Revising removes one key; later decisions keyed to unreachable dilemmas stay stored but unused. | Define: revising at age X discards decisions after X (and record it in history). |
@@ -593,7 +593,7 @@ To add next (in priority order):
 
 1. Q1 — Fictional era or real historical events by birth year and place? (C3)
 2. Q2 — Are childhood decisions the user's (as parent) or always automatic? (M1)
-3. Q3 — Should the character be locked after the first year? (M3)
+3. Q3 — Should the character be locked after the first year? (M3) — decided: locked from the first year (progress > 0).
 
 ---
 

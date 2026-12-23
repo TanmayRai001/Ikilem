@@ -33,12 +33,22 @@ type Action =
   | { type: 'controls'; patch: Partial<NonNullable<SimulationSettings['controls']>> }
   | { type: 'save'; record: SavedSimulation }
   | { type: 'load'; record: SavedSimulation }
+  | { type: 'fork'; record: SavedSimulation }
   | { type: 'deleteSaved'; id: string };
 
 const STORAGE_KEY = 'parallel-life/v3';
 const SAVED_KEY = 'parallel-life/saved';
 
-function reducer(state: LabState, action: Action): LabState {
+/**
+ * The character is locked once the lives have advanced past birth: editing it
+ * would silently rewrite lives the reader has already seen (M3). Edits are
+ * ignored here as a safety net behind the disabled form; 'fork' is the way to
+ * change them.
+ */
+export const isCharacterLocked = (state: Pick<LabState, 'progressAge'>) => state.progressAge > 0;
+
+export function reducer(state: LabState, action: Action): LabState {
+  if (isCharacterLocked(state) && (action.type === 'profile' || action.type === 'attribute' || action.type === 'household' || action.type === 'childhood')) return state;
   switch (action.type) {
     case 'profile':
       return { ...state, profile: { ...state.profile, ...action.patch } };
@@ -86,6 +96,9 @@ function reducer(state: LabState, action: Action): LabState {
       return { ...state, saved: [action.record, ...state.saved.filter((r) => r.id !== action.record.id)].slice(0, 30) };
     case 'load':
       return { ...state, profile: action.record.profile, settings: action.record.settings, decisions: action.record.decisions, progressAge: action.record.progressAge };
+    case 'fork':
+      // Edit as a new simulation: keep the current one in the saved list, then return to birth with the same character and seed, unlocked.
+      return { ...state, saved: [action.record, ...state.saved.filter((r) => r.id !== action.record.id)].slice(0, 30), decisions: { A: {}, B: {} }, progressAge: 0 };
     case 'deleteSaved':
       return { ...state, saved: state.saved.filter((r) => r.id !== action.id) };
   }

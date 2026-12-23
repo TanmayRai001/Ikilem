@@ -11,12 +11,12 @@ Work is done one item at a time: an issue, a branch with small focused commits, 
 - [x] Property-based tests for state invariants over random characters and decisions (#13)
 - [x] Limit clusters of major negative events within a decade, with a tail test; library v6 (#15)
 - [x] End-to-end test: skipping a sensitive event from the timeline, desktop and mobile (#17)
+- [x] Lock the character once lives start advancing; editing forks a new simulation (M3) (#19)
 
 ## Next
 Quality and safety
 
 Product
-- [ ] Lock the character once lives start advancing; editing forks a new simulation (M3)
 - [ ] Revising a decision discards later decisions in that life (M6)
 - [ ] Recurring dilemmas keyed by age, so an archetype can return with new circumstances (M2)
 - [ ] Keyboard and screen-reader support for the cause-and-effect graph
