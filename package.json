@@ -11,7 +11,8 @@
     "test": "vitest run",
     "demo": "vitest run src/simulation/__tests__/prototype.test.ts --reporter=verbose --silent=false",
     "report": "WRITE_REPORT=1 vitest run src/simulation/__tests__/report.gen.test.ts",
-    "test:browsers": "node scripts/browser-replay.mjs"
+    "test:browsers": "node scripts/browser-replay.mjs",
+    "test:e2e": "node scripts/e2e-skip-event.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bodoni-moda": "^5.3.0",

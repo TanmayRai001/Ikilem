@@ -10,10 +10,10 @@ Work is done one item at a time: an issue, a branch with small focused commits, 
 - [x] Golden replay fixtures for every library version v1–v5 (#11)
 - [x] Property-based tests for state invariants over random characters and decisions (#13)
 - [x] Limit clusters of major negative events within a decade, with a tail test; library v6 (#15)
+- [x] End-to-end test: skipping a sensitive event from the timeline, desktop and mobile (#17)
 
 ## Next
 Quality and safety
-- [ ] End-to-end test: skipping a sensitive event from the timeline, desktop and mobile
 
 Product
 - [ ] Lock the character once lives start advancing; editing forks a new simulation (M3)
