@@ -16,7 +16,6 @@ Work is done one item at a time: an issue, a branch with small focused commits, 
 Quality and safety
 
 Product
-- [ ] Lock the character once lives start advancing; editing forks a new simulation (M3)
 - [ ] Revising a decision discards later decisions in that life (M6)
 - [ ] Recurring dilemmas keyed by age, so an archetype can return with new circumstances (M2)
 - [ ] Keyboard and screen-reader support for the cause-and-effect graph
