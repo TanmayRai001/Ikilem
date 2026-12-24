@@ -14,16 +14,17 @@ Work is done one item at a time: an issue, a branch with small focused commits, 
 - [x] Lock the character once lives start advancing; editing forks a new simulation (M3) (#19)
 - [x] Revising a decision discards later decisions in that life (M6) (#21)
 - [x] Publish the seed variety report as a CI artifact (#23)
+- [x] Recurring dilemmas keyed by age, so an archetype can return with new circumstances (M2): mechanism and six archetypes, library v7 (#25)
 
 ## Next
 Quality and safety
 
 Product
-- [ ] Recurring dilemmas keyed by age, so an archetype can return with new circumstances (M2)
 - [ ] Keyboard and screen-reader support for the cause-and-effect graph
 - [ ] Better cause-and-effect graph on narrow screens (zoom or vertical layout)
 
 Content (small batches, each with tests)
+- [ ] More return scenarios, toward ~20 decision points a life (14.7 on average now): the ones for later archetypes, e.g. startup-invitation, lucrative-offer, marriage-proposal
 - [ ] Five new event archetypes with scenarios: later life
 - [ ] Five new event archetypes with scenarios: early adulthood
 - [ ] Five new event archetypes with scenarios: work and money
