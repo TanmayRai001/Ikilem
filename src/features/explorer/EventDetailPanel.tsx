@@ -120,6 +120,7 @@ export const EventDetailPanel = forwardRef<HTMLElement, Props>(function EventDet
                 <button type="button" className={styles.revise} onClick={() => onRevise(item.life, event.dilemmaId!)}>
                   Revise this decision
                 </button>
+                <p className={styles.reviseNote}>Revising also clears the decisions made after age {item.age} in Life {item.life}, since they answered what followed from this one. The other life is untouched, and skipped events stay skipped.</p>
               </section>
             )}
 

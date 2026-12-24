@@ -53,3 +53,13 @@ describe('locking the character (M3)', () => {
     expect(record.profile.attributes.confidence).toBe(DEFAULT_PROFILE.attributes.confidence);
   });
 });
+
+describe('revising a decision (M6)', () => {
+  it('discards later decisions in that life only', () => {
+    let s = fresh();
+    for (const [life, id, option] of [['A', 'x@10', 'o1'], ['A', 'y@20', 'o2'], ['B', 'y@20', 'o3']] as const) s = reducer(s, { type: 'decide', life, dilemmaId: id, optionId: option });
+    s = reducer(s, { type: 'revise', life: 'A', dilemmaId: 'x@10' });
+    expect(s.decisions.A).toEqual({});
+    expect(s.decisions.B).toEqual({ 'y@20': 'o3' });
+  });
+});
