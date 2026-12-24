@@ -1,5 +1,6 @@
-import { useMemo } from 'react';
+import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import type { CausalGraph, CausalLink } from '../../simulation';
+import { COL, PAD, layoutGraph, moveFocus, nodeName, relationText, relationsOf } from './layout';
 import styles from './causality.module.css';
 
 interface Props {
@@ -18,38 +19,45 @@ const LINK_LABEL: Record<CausalLink, string> = {
   history: 'Cited as a reason',
 };
 
-const COL = 150;
-const ROW = 58;
-const PAD = 26;
-
 /**
  * Branching graph of recorded causes. Time runs left to right; each column
  * is an age. Only links the simulation recorded are drawn.
+ *
+ * Keyboard: the graph is one tab stop; arrow keys, Home and End move between
+ * nodes, Enter or Space selects. Each node's name states its links, since the
+ * lines are visual only, and the same graph is available as a list below it.
  */
 export function CausalGraphView({ graph, selected, onSelect, accent = 'var(--ivory)', label }: Props) {
-  const layout = useMemo(() => {
-    const ages = [...new Set(graph.nodes.map((n) => n.age))].sort((a, b) => a - b);
-    const col = new Map(ages.map((a, i) => [a, i]));
-    const rows = new Map<number, number>();
-    const pos = new Map<string, { x: number; y: number }>();
-    for (const n of graph.nodes) {
-      const c = col.get(n.age)!;
-      const r = rows.get(c) ?? 0;
-      rows.set(c, r + 1);
-      pos.set(n.id, { x: PAD + 22 + c * COL, y: PAD + 14 + r * ROW });
+  const layout = useMemo(() => layoutGraph(graph), [graph]);
+  const [focused, setFocused] = useState<string | null>(null);
+  const nodeRefs = useRef(new Map<string, SVGGElement>());
+  const hintId = useId();
+  // The one node in the tab order: the last focused, else the selected, else the first.
+  const has = (id: string | null | undefined) => !!id && layout.pos.has(id);
+  const tabStop = has(focused) ? focused : has(selected) ? selected : graph.nodes[0]?.id;
+
+  const onKeyDown = (ev: KeyboardEvent, id: string) => {
+    if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    if (onSelect && (ev.key === 'Enter' || ev.key === ' ')) {
+      ev.preventDefault();
+      onSelect(id);
+      return;
     }
-    const maxRows = Math.max(1, ...rows.values());
-    return { ages, col, pos, width: PAD * 2 + Math.max(0, ages.length - 1) * COL + COL, height: PAD * 2 + 14 + maxRows * ROW };
-  }, [graph]);
+    const to = moveFocus(layout, id, ev.key);
+    if (to === null) return;
+    ev.preventDefault(); // no scrolling
+    ev.stopPropagation(); // the timeline also uses the arrow keys, on window
+    nodeRefs.current.get(to)?.focus();
+  };
 
   if (!graph.edges.length) return <p className={styles.empty}>No recorded links connect this moment to others yet.</p>;
 
   return (
     <figure className={styles.figure} style={{ ['--accent' as string]: accent }}>
       <div className={styles.scroll}>
-        <svg width={layout.width} height={layout.height} role="img" aria-label={label}>
-          {layout.ages.map((a) => (
-            <text key={a} x={PAD + 16 + layout.col.get(a)! * COL} y={14} className={styles.age}>{a}</text>
+        <svg width={layout.width} height={layout.height} role="group" aria-label={label} aria-describedby={hintId}>
+          {layout.columns.map((c, i) => (
+            <text key={c.age} x={PAD + 16 + i * COL} y={14} className={styles.age} aria-hidden="true">{c.age}</text>
           ))}
           {graph.edges.map((e) => {
             const a = layout.pos.get(e.from);
@@ -61,7 +69,7 @@ export function CausalGraphView({ graph, selected, onSelect, accent = 'var(--ivo
             const bow = Math.min(22, 10 + Math.abs(b.y - a.y) / 12);
             const d = a.x === b.x ? `M${a.x},${a.y} C${a.x - bow},${a.y} ${b.x - bow},${b.y} ${b.x},${b.y}` : `M${a.x},${a.y} C${mx},${a.y} ${mx},${b.y} ${b.x},${b.y}`;
             return (
-              <path key={`${e.from}>${e.to}`} d={d} className={styles.edge} data-kind={e.kind} data-hot={hot || undefined}>
+              <path key={`${e.from}>${e.to}`} d={d} className={styles.edge} data-kind={e.kind} data-hot={hot || undefined} aria-hidden="true">
                 <title>{`${LINK_LABEL[e.kind]}: ${e.label}`}</title>
               </path>
             );
@@ -70,7 +78,27 @@ export function CausalGraphView({ graph, selected, onSelect, accent = 'var(--ivo
             const p = layout.pos.get(n.id)!;
             const sel = n.id === selected;
             return (
-              <g key={n.id} transform={`translate(${p.x},${p.y})`} className={styles.node} data-kind={n.kind} data-tone={n.tone} data-selected={sel || undefined} onClick={() => onSelect?.(n.id)} role="button" tabIndex={0} onKeyDown={(ev) => ev.key === 'Enter' && onSelect?.(n.id)}>
+              <g
+                key={n.id}
+                ref={(el) => {
+                  if (el) nodeRefs.current.set(n.id, el);
+                  else nodeRefs.current.delete(n.id);
+                }}
+                transform={`translate(${p.x},${p.y})`}
+                className={styles.node}
+                data-kind={n.kind}
+                data-tone={n.tone}
+                data-selected={sel || undefined}
+                data-static={!onSelect || undefined}
+                role={onSelect ? 'button' : 'img'}
+                aria-label={nodeName(graph, n)}
+                aria-current={sel || undefined}
+                tabIndex={n.id === tabStop ? 0 : -1}
+                onClick={() => onSelect?.(n.id)}
+                onFocus={() => setFocused(n.id)}
+                onKeyDown={(ev) => onKeyDown(ev, n.id)}
+              >
+                <circle className={styles.ring} r={11} />
                 <circle r={n.kind === 'decision' ? 7 : 5 + n.weight * 2} />
                 <text x={-8} y={21}>{n.title.length > 23 ? `${n.title.slice(0, 22)}…` : n.title}</text>
                 <title>{`Age ${n.age}: ${n.title}`}</title>
@@ -79,6 +107,9 @@ export function CausalGraphView({ graph, selected, onSelect, accent = 'var(--ivo
           })}
         </svg>
       </div>
+      <p id={hintId} className="visually-hidden">
+        Use the arrow keys to move between events, Home and End for the first and last{onSelect ? ', and Enter to open one' : ''}. The same links are listed below.
+      </p>
       <figcaption className={styles.legend}>
         <span><i data-kind="triggered" />Led directly to</span>
         <span><i data-kind="made-likelier" />Made likelier</span>
@@ -86,6 +117,23 @@ export function CausalGraphView({ graph, selected, onSelect, accent = 'var(--ivo
         <span><i data-kind="history" />Cited as a reason</span>
         <span className={styles.note}>Only links the simulation recorded are drawn.</span>
       </figcaption>
+      <details className={styles.list}>
+        <summary>Read as a list</summary>
+        <ol>
+          {graph.nodes.map((n) => {
+            const { causes, effects } = relationsOf(graph, n.id);
+            const name = `Age ${n.age}: ${n.title}`;
+            return (
+              <li key={n.id} aria-current={n.id === selected || undefined}>
+                {onSelect ? <button type="button" onClick={() => onSelect(n.id)}>{name}</button> : <b>{name}</b>}
+                <ul>
+                  {[...causes, ...effects].map((r, i) => <li key={i}>{relationText(r)}</li>)}
+                </ul>
+              </li>
+            );
+          })}
+        </ol>
+      </details>
     </figure>
   );
 }

@@ -65,8 +65,22 @@
 .node:hover text {
   fill: var(--ivory);
 }
-.node:focus-visible circle {
-  stroke-width: 3;
+.node[data-static] {
+  cursor: default;
+}
+.node:focus {
+  outline: none;
+}
+.node circle.ring {
+  fill: none;
+  stroke: none;
+}
+.node:focus-visible circle.ring {
+  stroke: var(--ivory);
+  stroke-width: 2;
+}
+.node:focus-visible text {
+  fill: var(--ivory);
 }
 .legend {
   display: flex;
@@ -102,4 +116,48 @@
   color: var(--ivory-3);
   font-style: italic;
   font-size: 14px;
+}
+.list {
+  margin-top: 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ivory-2);
+}
+.list summary {
+  width: fit-content;
+  padding: 6px 0;
+  font-size: 12px;
+  cursor: pointer;
+}
+.list ol,
+.list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list ol > li {
+  padding: 10px 0;
+  border-top: 1px solid var(--rule);
+}
+.list b,
+.list button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--ivory);
+}
+.list button {
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--ivory-4);
+  text-underline-offset: 3px;
+}
+.list li[aria-current] > button {
+  color: var(--accent);
+}
+.list ul {
+  padding-left: 16px;
+  font-size: 13px;
 }
