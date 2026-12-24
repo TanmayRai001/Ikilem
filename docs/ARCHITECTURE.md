@@ -570,7 +570,7 @@ To add next (in priority order):
 | M3 | Editing the character after progress | **Resolved.** The character form is locked once progress > 0 and the store ignores character edits; "Edit as a new simulation" saves the current one and returns to birth with the same character and seed, unlocked. Settings and content controls stay editable. | Server schema: copy-on-write (§2.2). |
 | M4 | Relationships as people | Partner/children are a status, quality and a count. | RelationshipManager entities (partner, children with ages, close friends, parents' health) — needed for richer retrospectives. |
 | M5 | Money in real terms | No inflation or currency; amounts are constant dollars. | State "today's money" in the UI, or add per-setting currency. |
-| M6 | Decision revision semantics | Revising removes one key; later decisions keyed to unreachable dilemmas stay stored but unused. | Define: revising at age X discards decisions after X (and record it in history). |
+| M6 | Decision revision semantics | **Resolved.** `reviseDecision` removes the revised decision and every decision at a later age in the same life. The other life, the "character decides" default and skip markers are kept (so revising never re-exposes content the reader left out). The detail panel says so. | Recording revisions in a history is not done; the saved record keeps only current decisions. |
 | M7 | Location-specific worlds | One world per simulation. | Optional second world stream for "abroad". |
 | M8 | Accessibility / localisation of generated text | English only, text inside event definitions. | Move strings to keyed templates if localisation is in scope. |
 | M9 | Accounts, sharing, sync | Browser storage only. | Schema in §2 is ready; needs an API and auth decision. |
