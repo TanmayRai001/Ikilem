@@ -13,6 +13,7 @@ Work is done one item at a time: an issue, a branch with small focused commits, 
 - [x] End-to-end test: skipping a sensitive event from the timeline, desktop and mobile (#17)
 - [x] Lock the character once lives start advancing; editing forks a new simulation (M3) (#19)
 - [x] Revising a decision discards later decisions in that life (M6) (#21)
+- [x] Publish the seed variety report as a CI artifact (#23)
 
 ## Next
 Quality and safety
@@ -31,7 +32,6 @@ Content (small batches, each with tests)
 Performance and build
 - [ ] Split the three.js chunk and lazy-load the landing gallery
 - [ ] Memoise per-life progress so stepping a year recomputes less
-- [ ] Publish the seed variety report as a CI artifact
 
 Docs
 - [ ] README: screenshots, feature tour and how replays work

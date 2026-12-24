@@ -28,3 +28,11 @@ jobs:
       - run: npm test
       - name: Production build
         run: npx vite build
+      - name: Seed variety report
+        run: |
+          npm run report
+          { echo '### Seed variety report'; sed -n '3,19p' docs/SEED_REPORT.md; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seed-variety-report
+          path: docs/SEED_REPORT.md
