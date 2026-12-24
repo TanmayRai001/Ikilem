@@ -4,9 +4,9 @@ name: End-to-end
 on:
   push:
     branches: [main]
-    paths: ['src/**', 'scripts/e2e-skip-event.mjs', 'package.json', '.github/workflows/e2e.yml']
+    paths: ['src/**', 'scripts/e2e-*.mjs', 'package.json', '.github/workflows/e2e.yml']
   pull_request:
-    paths: ['src/**', 'scripts/e2e-skip-event.mjs', 'package.json', '.github/workflows/e2e.yml']
+    paths: ['src/**', 'scripts/e2e-*.mjs', 'package.json', '.github/workflows/e2e.yml']
 
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-      - name: Skip a sensitive event
+      - name: End-to-end checks
         run: |
           mkdir -p e2e-shots
           npm run test:e2e
