@@ -1,6 +1,7 @@
 /**
  * End-to-end check: the cause-and-effect graph by keyboard and as exposed to
- * assistive technology, on desktop and an iPhone 13 viewport (issue #27).
+ * assistive technology, on desktop and an iPhone 13 viewport (issue #27), where
+ * it must also fit without sideways scrolling (issue #29).
  * Screenshots go to E2E_SCREENSHOTS if it is set.
  *   node scripts/e2e-graph-keyboard.mjs
  */
@@ -46,11 +47,28 @@ for (const [name, options] of [
       const s = document.activeElement.closest('svg').parentElement.getBoundingClientRect();
       return n.left >= s.left && n.right <= s.right && n.top >= 0 && n.bottom <= innerHeight;
     });
+  /** On a phone: nothing cut off, nothing to scroll sideways, and rows big enough to touch. */
+  const checkFit = async (graph) => {
+    if (name === 'desktop') return;
+    const fit = await graph.evaluate((svg) => {
+      const frame = svg.parentElement.getBoundingClientRect();
+      const nodes = [...svg.querySelectorAll('g[aria-label]')];
+      return {
+        scrolls: svg.parentElement.scrollWidth > svg.parentElement.clientWidth,
+        overflow: nodes.filter((n) => n.querySelector('text').getBoundingClientRect().right > frame.right).length,
+        short: nodes.filter((n) => n.getBoundingClientRect().height < 44).length,
+        cut: nodes.filter((n) => n.querySelector('text').textContent.includes('…')).length,
+      };
+    });
+    check(!fit.scrolls && !fit.overflow && !fit.short && !fit.cut, `the graph does not fit: ${JSON.stringify(fit)}`);
+  };
   try {
     // The retrospective: read-only graphs.
     await page.goto(`${base}#retrospective`);
     const graph = page.getByRole('group', { name: 'What shaped Life A' });
     await graph.waitFor({ timeout: 15000 });
+    await checkFit(graph);
+    if (shots) await graph.screenshot({ path: `${shots}/graph-${name}-whole.png` });
     const nodes = graph.getByRole('img');
     const count = await nodes.count();
     check(count > 3, `expected several nodes exposed to assistive technology, got ${count}`);
@@ -72,6 +90,7 @@ for (const [name, options] of [
     await markers.first().waitFor({ state: 'attached', timeout: 15000 });
     for (let i = 0, n = await markers.count(); i < n && !(await chain.count()); i++) await markers.nth(i).dispatchEvent('click');
     await chain.waitFor({ timeout: 5000 });
+    await checkFit(chain);
     const title = await chain.getAttribute('aria-label');
     const stop = chain.locator('[tabindex="0"]');
     check((await stop.getAttribute('aria-current')) === 'true', 'Tab does not land on the selected event');

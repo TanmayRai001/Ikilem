@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PROFILE, DEFAULT_SETTINGS, shapingChain, simulateLife, type CausalGraph, type CausalNode } from '../../../simulation';
-import { layoutGraph, moveFocus, nodeName, relationsOf } from '../layout';
+import { layoutGraph, layoutRows, moveFocus, moveInRows, nodeName, relationsOf, wrapText } from '../layout';
 
 const n = (id: string, age: number, kind: CausalNode['kind'] = 'chance'): CausalNode => ({ id, age, title: `Event ${id}`, kind, tone: 'neutral', weight: 0.5 });
 // Ages 18 (a, b, c), 20 (d), 30 (e, f)
@@ -64,5 +64,57 @@ describe('describing the causal graph in words', () => {
   it('names a node with its age, title and links', () => {
     expect(nodeName(graph, graph.nodes[3])).toBe('Age 20: Event d. Shaped by the decision: Event a (age 18). Made likelier by: Event b (age 18). Led directly to: Event f (age 30)');
     expect(nodeName(graph, graph.nodes[0])).toMatch(/^Age 18: Event a\. Decision\. Decision shaped: Event d/);
+  });
+});
+
+describe('the narrow layout', () => {
+  it('wraps titles without losing words', () => {
+    expect(wrapText('What their parents need has changed', 14)).toEqual(['What their', 'parents need', 'has changed']);
+    expect(wrapText('abcdefghij kl', 4)).toEqual(['abcd', 'efgh', 'ij', 'kl']);
+  });
+
+  it('puts one event per row in time order, tall enough to touch', () => {
+    const { rows } = layoutRows(graph, 340);
+    expect(rows.map((r) => r.node.id)).toEqual(['a', 'b', 'c', 'd', 'e', 'f']);
+    expect(rows.map((r) => r.firstOfAge)).toEqual([true, false, false, true, true, false]);
+    rows.forEach((r, i) => {
+      expect(r.height).toBeGreaterThanOrEqual(44);
+      if (i) expect(r.top).toBe(rows[i - 1].top + rows[i - 1].height);
+    });
+  });
+
+  it('puts causes above their effects within one age', () => {
+    const sameAge: CausalGraph = { nodes: [n('answer', 18, 'decision'), n('result', 18), n('question', 18)], edges: [
+      { from: 'question', to: 'answer', kind: 'triggered', label: 'x' },
+      { from: 'answer', to: 'result', kind: 'triggered', label: 'x' },
+    ] };
+    expect(layoutRows(sameAge, 340).rows.map((r) => r.node.id)).toEqual(['question', 'answer', 'result']);
+  });
+
+  it('steps through time with every arrow key and stops at the ends', () => {
+    const layout = layoutRows(graph, 340);
+    expect(moveInRows(layout, 'c', 'ArrowDown')).toBe('d');
+    expect(moveInRows(layout, 'c', 'ArrowRight')).toBe('d');
+    expect(moveInRows(layout, 'd', 'ArrowUp')).toBe('c');
+    expect(moveInRows(layout, 'a', 'ArrowLeft')).toBe('a');
+    expect(moveInRows(layout, 'a', 'End')).toBe('f');
+    expect(moveInRows(layout, 'f', 'Home')).toBe('a');
+    expect(moveInRows(layout, 'a', 'x')).toBeNull();
+  });
+
+  it('keeps links of real graphs apart and inside the frame', () => {
+    for (let i = 0; i < 10; i++) {
+      const real = shapingChain(simulateLife(DEFAULT_PROFILE, { ...DEFAULT_SETTINGS, masterSeed: `GRAPH-${i}` }, 'A', { '*': 'auto' }));
+      const layout = layoutRows(real, 320);
+      const at = new Map(layout.rows.map((r, k) => [r.node.id, k]));
+      const links = real.edges.map((e) => {
+        const [a, b] = [at.get(e.from)!, at.get(e.to)!];
+        return { lo: Math.min(a, b), hi: Math.max(a, b), bow: layout.bows.get(`${e.from}>${e.to}`)!, x: layout.pos.get(e.from)!.x };
+      });
+      links.forEach((l, k) => {
+        expect(l.x - l.bow).toBeGreaterThan(24);
+        for (const o of links.slice(k + 1)) if (l.lo < o.hi && o.lo < l.hi) expect(l.bow).not.toBe(o.bow);
+      });
+    }
   });
 });

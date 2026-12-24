@@ -61,6 +61,12 @@
   font-size: 11px;
   fill: var(--ivory-2);
 }
+.node .rowTitle {
+  font-size: 14px;
+}
+.hit {
+  fill: transparent;
+}
 .node[data-selected] text,
 .node:hover text {
   fill: var(--ivory);
