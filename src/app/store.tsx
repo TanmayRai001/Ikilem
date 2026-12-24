@@ -103,6 +103,16 @@ export function reducer(state: LabState, action: Action): LabState {
   }
 }
 
+/**
+ * Lives already under way keep the event library they began with, so an update
+ * never rewrites them. Only an untouched simulation moves to the current one.
+ */
+export function restoredSettings(parsed: Partial<LabState>): LabState['settings'] {
+  const decided = Object.keys(parsed.decisions?.A ?? {}).length + Object.keys(parsed.decisions?.B ?? {}).length > 0;
+  const started = (parsed.progressAge ?? 0) > 0 || decided;
+  return { ...DEFAULT_SETTINGS, ...parsed.settings, libraryVersion: (started && parsed.settings?.libraryVersion) || LIBRARY_VERSION };
+}
+
 function load(): LabState {
   const saved = (() => {
     try {
@@ -125,8 +135,7 @@ function load(): LabState {
         childhood: { ...DEFAULT_PROFILE.childhood, ...p?.childhood },
         attributes: { ...DEFAULT_PROFILE.attributes, ...p?.attributes },
       },
-      // The working simulation always uses the current event library; saved records keep their own.
-      settings: { ...DEFAULT_SETTINGS, ...parsed.settings, libraryVersion: LIBRARY_VERSION },
+      settings: restoredSettings(parsed),
       decisions: { A: parsed.decisions?.A ?? {}, B: parsed.decisions?.B ?? {} },
       progressAge: typeof parsed.progressAge === 'number' ? parsed.progressAge : 0,
       saved,

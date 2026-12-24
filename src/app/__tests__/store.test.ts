@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createRecord, DEFAULT_PROFILE, DEFAULT_SETTINGS } from '../../simulation';
-import { isCharacterLocked, reducer, type LabState } from '../store';
+import { createRecord, DEFAULT_PROFILE, DEFAULT_SETTINGS, LIBRARY_VERSION } from '../../simulation';
+import { isCharacterLocked, reducer, restoredSettings, type LabState } from '../store';
 
 const fresh = (): LabState => ({ profile: DEFAULT_PROFILE, settings: DEFAULT_SETTINGS, decisions: { A: {}, B: {} }, progressAge: 0, saved: [], speed: 'normal' });
 const edits = [
@@ -61,5 +61,20 @@ describe('revising a decision (M6)', () => {
     s = reducer(s, { type: 'revise', life: 'A', dilemmaId: 'x@10' });
     expect(s.decisions.A).toEqual({});
     expect(s.decisions.B).toEqual({ 'y@20': 'o3' });
+  });
+});
+
+describe('restoring the working simulation after an update', () => {
+  const settings = { ...DEFAULT_SETTINGS, libraryVersion: 4 };
+
+  it('keeps the event library of lives already under way', () => {
+    expect(restoredSettings({ settings, progressAge: 40 }).libraryVersion).toBe(4);
+    // Rewound to birth for a replay: the decisions show it has been lived.
+    expect(restoredSettings({ settings, progressAge: 0, decisions: { A: { 'school-ends@18': 'work' }, B: {} } }).libraryVersion).toBe(4);
+  });
+
+  it('moves an untouched simulation, or one with no recorded version, to the current library', () => {
+    expect(restoredSettings({ settings, progressAge: 0, decisions: { A: {}, B: {} } }).libraryVersion).toBe(LIBRARY_VERSION);
+    expect(restoredSettings({ progressAge: 40 }).libraryVersion).toBe(LIBRARY_VERSION);
   });
 });
