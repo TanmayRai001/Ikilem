@@ -66,7 +66,7 @@ function startWork(ctx: SimContext, r: Rng, cause: string, o: { level?: number; 
   });
 }
 
-function joinCompany(ctx: SimContext, r: Rng, cause: string, o: { prestige?: number; raise?: number } = {}) {
+export function joinCompany(ctx: SimContext, r: Rng, cause: string, o: { prestige?: number; raise?: number } = {}) {
   const s = ctx.state;
   const already = s.track === 'employee';
   const prestige = r.chance(goodOdds(0.1 + ability(s) * 0.3 + (o.prestige ?? 0), s.traits.luck));
@@ -78,7 +78,7 @@ function joinCompany(ctx: SimContext, r: Rng, cause: string, o: { prestige?: num
   ctx.emit({ kind: 'outcome', domain: 'career', cause, tone: hired ? 'positive' : 'negative', weight: 0.5, title: !hired ? 'The offer falls through' : prestige ? 'Joins a prestigious firm' : `Starts as ${s.title.toLowerCase()}`, detail: !hired ? 'A hiring freeze. They keep searching.' : prestige ? 'Demanding, well-paid and a name that opens doors.' : 'A new employer and a clear next step.' });
 }
 
-function foundCompany(ctx: SimContext, r: Rng, cause: string, o: { share?: number; partner?: string } = {}) {
+export function foundCompany(ctx: SimContext, r: Rng, cause: string, o: { share?: number; partner?: string } = {}) {
   const s = ctx.state;
   s.flags.priorLevel = s.level;
   const invested = Math.round(s.savings * (o.share ?? 0.75));
@@ -93,7 +93,7 @@ function foundCompany(ctx: SimContext, r: Rng, cause: string, o: { share?: numbe
   ctx.emit({ kind: 'outcome', domain: 'career', cause, tone: 'mixed', weight: 0.5, title: o.partner ? `Founds a company with ${o.partner}` : 'Founds a company', detail: borrowed ? `They put in ${k$(invested)} of savings and borrow ${k$(borrowed)} more.` : `They put in ${k$(invested)} and give themselves a year to prove it.` });
 }
 
-const marry = (ctx: SimContext, cause: string, detail: string) => {
+export const marry = (ctx: SimContext, cause: string, detail: string) => {
   const s = ctx.state;
   s.relationship.status = 'married';
   s.relationship.quality = clamp(s.relationship.quality + 6);

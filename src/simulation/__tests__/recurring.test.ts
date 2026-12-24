@@ -5,7 +5,7 @@ import { DEFAULT_PROFILE } from '../profile';
 import { LIBRARY_VERSION } from '../version';
 import type { LifeEvent, LifeResult } from '../types';
 
-/** Recurring dilemmas (M2): from library v7 some dilemma archetypes come back later with new circumstances. */
+/** Recurring dilemmas (M2): from library v7, and more of them from v8, some dilemma archetypes come back later with new circumstances. */
 const SEEDS = Array.from({ length: 120 }, (_, i) => `RECUR-${i}`);
 const lives = (libraryVersion: number): LifeResult[] => SEEDS.map((masterSeed) => simulateLife(DEFAULT_PROFILE, { masterSeed, libraryVersion }, 'A', { '*': 'auto' }));
 const decisions = (r: LifeResult): LifeEvent[] => r.events.filter((e) => e.kind === 'decision' && e.dilemmaId);
@@ -17,12 +17,16 @@ const returns = (r: LifeResult) => {
 };
 
 describe('recurring dilemmas', () => {
-  const v7 = lives(LIBRARY_VERSION);
+  const current = lives(LIBRARY_VERSION);
+  const v7 = lives(7);
   const v6 = lives(6);
 
   it('declares the archetypes that may return, each with a scenario to return with', () => {
     const recurring = EVENT_LIBRARY.filter((d) => d.recursFrom !== undefined);
-    expect(recurring.map((d) => d.id).sort()).toEqual(['career-pivot', 'friend-in-need', 'mentor-someone', 'parent-needs-money', 'sabbatical', 'support-relative']);
+    const since = (v: number) => recurring.filter((d) => d.recursFrom === v).map((d) => d.id).sort();
+    expect(since(7)).toEqual(['career-pivot', 'friend-in-need', 'mentor-someone', 'parent-needs-money', 'sabbatical', 'support-relative']);
+    expect(since(8)).toEqual(['credit-stolen', 'high-stakes-bet', 'inner-circle', 'lucrative-offer', 'major-promotion', 'marriage-proposal', 'old-flame', 'passion-calls', 'regional-change', 'startup-invitation']);
+    expect(recurring.length).toBe(16);
     for (const d of recurring) expect(d.scenarios!.filter((s) => s.dilemma && s.dilemma.ask !== false).length, d.id).toBeGreaterThanOrEqual(2);
   });
 
@@ -30,9 +34,15 @@ describe('recurring dilemmas', () => {
     for (const r of v6) for (const id of returns(r)) expect(EVENT_BY_ID[id].repeatable, id).toBe(true);
   });
 
-  it('library v7 brings some of them back, with a new scenario, a new age and a new question', () => {
-    const back = v7.filter((r) => returns(r).some((id) => EVENT_BY_ID[id].recursFrom !== undefined));
-    expect(back.length).toBeGreaterThanOrEqual(15);
+  it('library v7 only brings back the archetypes that could return in v7', () => {
+    for (const r of v7) for (const id of returns(r)) expect(EVENT_BY_ID[id].repeatable || EVENT_BY_ID[id].recursFrom === 7, id).toBe(true);
+  });
+
+  it('the current library brings some of them back, with a new scenario, a new age and a new question', () => {
+    const withReturn = (rs: LifeResult[]) => rs.filter((r) => returns(r).some((id) => EVENT_BY_ID[id].recursFrom !== undefined));
+    const back = withReturn(current);
+    expect(withReturn(v7).length).toBeGreaterThanOrEqual(15);
+    expect(back.length).toBeGreaterThanOrEqual(50);
     for (const r of back)
       for (const id of returns(r).filter((x) => EVENT_BY_ID[x].recursFrom !== undefined)) {
         const rows = decisions(r).filter((d) => base(d) === id);
@@ -46,15 +56,18 @@ describe('recurring dilemmas', () => {
   });
 
   it('the first occurrence is unchanged: a return scenario never serves a first time', () => {
-    for (const r of v7)
+    const returning = new Set(EVENT_LIBRARY.flatMap((d) => (d.scenarios ?? []).filter((x) => x.since !== undefined).map((x) => `${d.id}:${x.id}`)));
+    expect(returning.size).toBe(16);
+    for (const r of current)
       for (const id of Object.keys(EVENT_BY_ID).filter((x) => EVENT_BY_ID[x].recursFrom !== undefined)) {
         const first = r.events.find((e) => e.defId === id);
-        if (first) expect(['second-door', 'second-leave', 'old-mentee', 'again', 'care-costs']).not.toContain(first.scenario);
+        if (first) expect(returning.has(`${id}:${first.scenario}`), `${id}:${first.scenario}`).toBe(false);
       }
   });
 
   it('adds decision points without changing the earlier ones', () => {
     const avg = (rs: LifeResult[]) => rs.reduce((t, r) => t + decisions(r).length, 0) / rs.length;
     expect(avg(v7)).toBeGreaterThan(avg(v6));
+    expect(avg(current)).toBeGreaterThan(avg(v7));
   });
 });
