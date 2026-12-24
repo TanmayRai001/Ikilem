@@ -16,12 +16,9 @@ Work is done one item at a time: an issue, a branch with small focused commits, 
 - [x] Publish the seed variety report as a CI artifact (#23)
 - [x] Recurring dilemmas keyed by age, so an archetype can return with new circumstances (M2): mechanism and six archetypes, library v7 (#25)
 - [x] Keyboard and screen-reader support for the cause-and-effect graph (#27)
+- [x] Cause-and-effect graph reads top to bottom on narrow screens (#29)
 
 ## Next
-Quality and safety
-
-Product
-- [ ] Better cause-and-effect graph on narrow screens (zoom or vertical layout)
 
 Content (small batches, each with tests)
 - [ ] More return scenarios, toward ~20 decision points a life (14.7 on average now): the ones for later archetypes, e.g. startup-invitation, lucrative-offer, marriage-proposal
