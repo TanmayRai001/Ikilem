@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react';
 import {
-  DEFAULT_PROFILE, DEFAULT_SETTINGS, END_AGE, LIBRARY_VERSION, createSeed, fictionalName, parseRecords,
+  DEFAULT_PROFILE, DEFAULT_SETTINGS, END_AGE, LIBRARY_VERSION, createSeed, fictionalName, parseRecords, reviseDecision,
   type AttributeKey, type DecisionMap, type LifeId, type Profile, type SavedSimulation, type SimulationSettings,
 } from '../simulation';
 
@@ -63,9 +63,8 @@ export function reducer(state: LabState, action: Action): LabState {
     case 'decide':
       return { ...state, decisions: { ...state.decisions, [action.life]: { ...state.decisions[action.life], [action.dilemmaId]: action.optionId } } };
     case 'revise': {
-      const next = { ...state.decisions[action.life] };
-      delete next[action.dilemmaId];
-      return { ...state, decisions: { ...state.decisions, [action.life]: next } };
+      // Revising discards this decision and every later one in this life; the other life is untouched.
+      return { ...state, decisions: { ...state.decisions, [action.life]: reviseDecision(state.decisions[action.life], action.dilemmaId) } };
     }
     case 'characterDecidesAll': {
       const next = { ...state.decisions[action.life] };

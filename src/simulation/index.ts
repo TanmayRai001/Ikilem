@@ -18,6 +18,7 @@ export { decisionLog, annualSnapshots } from './contracts';
 export type { Character, AnnualSnapshot, Decision, DecisionMode, Simulation } from './contracts';
 export { compareAt, retrospective, educationLabel, familyLabel, wellbeingLabel, LENSES } from './comparison';
 export type { Retrospective, AgeComparisonRow } from './comparison';
+export { decisionAge, reviseDecision } from './decisions';
 export { createRecord, checkReplay, fingerprint, parseRecords } from './persistence';
 export type { SavedSimulation, ReplayCheck } from './persistence';
 export { causalEdges, causalGraph, causalProfile, chainFor, shapingChain } from './causality';
