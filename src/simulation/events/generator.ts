@@ -70,7 +70,7 @@ function shapeFreshness(s: LifeState, shape: string | undefined): number {
 
 /** Scenarios that fit the circumstances and, if they ask something, have not been used in this life. */
 function available(def: LifeEventDef, s: LifeState, ctx: SimContext): Scenario[] {
-  const fit = (def.scenarios ?? []).filter((sc) => sc.when?.(s, ctx) ?? true);
+  const fit = (def.scenarios ?? []).filter((sc) => (sc.since ?? 1) <= ctx.libraryVersion && (sc.when?.(s, ctx) ?? true));
   const unused = fit.filter((sc) => !s.history.signatures.includes(sig(def, sc)));
   // A dilemma is never served twice. Purely narrative variants may be reused once all are used.
   const dilemmaFree = unused.length ? unused : fit.filter((sc) => !asks(def, sc));
@@ -102,7 +102,8 @@ export function rollLifeEvents(ctx: SimContext, decisions: DecisionMap): Generat
     const last = s.flags[`ev:${def.id}`];
     if (last !== undefined && s.age - last < (def.cooldown ?? DEFAULT_COOLDOWN[def.magnitude])) continue;
     const dilemmaArchetype = hasDilemma(def);
-    if (count > 0 && dilemmaArchetype && !def.repeatable) continue; // no repeated dilemmas
+    const recurs = def.recursFrom !== undefined && ctx.libraryVersion >= def.recursFrom;
+    if (count > 0 && dilemmaArchetype && !def.repeatable && !recurs) continue; // no repeated dilemmas (unless it may return with new circumstances)
     if (!def.milestone && (disabled.has(themeOfDef(def)) || excluded(def))) continue; // user controls: never a penalty, it simply does not happen
     if (!def.eligible(s, ctx)) continue;
     const scenarios = available(def, s, ctx);

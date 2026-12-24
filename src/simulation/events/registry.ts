@@ -100,9 +100,15 @@ export function validateLibrary(library: LifeEventDef[] = EVENT_LIBRARY): string
     if (!e.scenarios?.length) problems.push(`${e.id}: no scenarios`);
     checkFollowUps(e.id, e.followUps);
     checkLasting(e.id, e.lasting);
+    if (e.recursFrom !== undefined) {
+      if (!Number.isInteger(e.recursFrom) || e.recursFrom < 1 || e.recursFrom > LIBRARY_VERSION) problems.push(`${e.id}: recursFrom ${e.recursFrom} is outside 1..${LIBRARY_VERSION}`);
+      if ((e.scenarios ?? []).filter((x) => x.dilemma && x.dilemma.ask !== false).length < 2) problems.push(`${e.id}: recursFrom needs at least two dilemma scenarios, one to return with`);
+    }
     if (e.response) checkOptions(`${e.id}/response`, e.response.options);
     const scIds = new Set<string>();
     for (const sc of e.scenarios ?? []) {
+      const scSince = sc.since ?? 1;
+      if (!Number.isInteger(scSince) || scSince < 1 || scSince > LIBRARY_VERSION) problems.push(`${e.id}/${sc.id}: library version ${scSince} is outside 1..${LIBRARY_VERSION}`);
       if (scIds.has(sc.id)) problems.push(`${e.id}: duplicate scenario ${sc.id}`);
       scIds.add(sc.id);
       checkFollowUps(`${e.id}/${sc.id}`, sc.followUps);
