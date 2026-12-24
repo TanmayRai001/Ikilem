@@ -36,6 +36,8 @@ const CAPS: Record<EventFrequency, { major: number; notable: number; minor: numb
 const FREQUENCY: Record<EventFrequency, number> = { quiet: 0.65, balanced: 1, eventful: 1.45 };
 /** Years between dilemmas the generator aims for; dilemmas become likelier the longer it has been. */
 const DILEMMA_SPACING: Record<EventFrequency, number> = { quiet: 4, balanced: 2.5, eventful: 1.6 };
+/** Returning archetypes keep most of their odds: their return scenarios are written for it (library v7). */
+const RECUR_DECAY = 0.9;
 const DEFAULT_COOLDOWN = { minor: 3, notable: 6, major: 10 } as const;
 /** Library v6: a misfortune this soon after others is less likely, so bad luck rarely piles up (risk R4). */
 const HARDSHIP_WINDOW = 10;
@@ -125,7 +127,7 @@ export function rollLifeEvents(ctx: SimContext, decisions: DecisionMap): Generat
         const load = h.hardships.reduce((sum, x) => (s.age - x.age < HARDSHIP_WINDOW ? sum + x.load : sum), 0);
         p /= 1 + HARDSHIP_DAMPING * load;
       }
-      if (count > 0) p *= powInt(dilemmaArchetype ? 0.35 : 0.5, count); // archetypes recur only rarely
+      if (count > 0) p *= powInt(dilemmaArchetype ? (recurs ? RECUR_DECAY : 0.35) : 0.5, count); // archetypes recur only rarely, unless written to return
       const lastCat = h.categories[def.category];
       if (lastCat !== undefined) p *= s.age - lastCat <= 1 ? 0.6 : s.age - lastCat <= 2 ? 0.8 : 1; // variety of life areas
       const asking = scenarios.filter((sc) => asks(def, sc));

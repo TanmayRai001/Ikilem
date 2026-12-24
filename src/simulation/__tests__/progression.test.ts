@@ -103,6 +103,12 @@ describe('reproducibility and versioning', () => {
   const FIXTURES: Record<string, string> = {
     'FIXTURE-ONE': '80-1pmawji',
     'FIXTURE-TWO': '80-1ukw59w',
+    'FIXTURE-THREE': '80-qt4dz2',
+  };
+  // As pinned under engine 5.1 (library v6); library v7 only changes lives where an archetype returns.
+  const FIXTURES_V6: Record<string, string> = {
+    'FIXTURE-ONE': '80-1pmawji',
+    'FIXTURE-TWO': '80-1ukw59w',
     'FIXTURE-THREE': '80-138a29v',
   };
   // The same seeds as they were pinned under engine 5.0 (library v5); library v6 changed the current values above.
@@ -114,7 +120,8 @@ describe('reproducibility and versioning', () => {
   it('replays pinned seeds exactly', () => {
     for (const [seed, fp] of Object.entries(FIXTURES)) expect(fingerprint(simulatePair(DEFAULT_PROFILE, S(seed), { A: AUTO, B: AUTO }))).toBe(fp);
     for (const [seed, fp] of Object.entries(FIXTURES_V5)) expect(fingerprint(simulatePair(DEFAULT_PROFILE, { ...S(seed), libraryVersion: 5 }, { A: AUTO, B: AUTO }))).toBe(fp);
-    expect(ENGINE_VERSION).toBe('5.1.0');
+    for (const [seed, fp] of Object.entries(FIXTURES_V6)) expect(fingerprint(simulatePair(DEFAULT_PROFILE, { ...S(seed), libraryVersion: 6 }, { A: AUTO, B: AUTO }))).toBe(fp);
+    expect(ENGINE_VERSION).toBe('5.2.0');
   });
 
   it('a simulation saved on an older library version never sees newer events', () => {

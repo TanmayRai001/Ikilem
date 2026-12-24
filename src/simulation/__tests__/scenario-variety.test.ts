@@ -53,10 +53,10 @@ describe('scenario engine: seed-driven variety (30 seeds, 60 lives)', () => {
       expect(new Set(scenarios).size).toBe(scenarios.length);
       const prompts = decisions.map((d) => d.choice?.prompt);
       expect(new Set(prompts).size).toBe(prompts.length);
-      // Each archetype that asks is asked at most once unless it is explicitly repeatable.
+      // Each archetype that asks is asked at most once unless it is repeatable or may return (recursFrom).
       const asked = new Map<string, number>();
       for (const d of decisions) asked.set(d.dilemmaId!.split('@')[0], (asked.get(d.dilemmaId!.split('@')[0]) ?? 0) + 1);
-      for (const [id, n] of asked) if (!EVENT_BY_ID[id]?.repeatable) expect(n, id).toBe(1);
+      for (const [id, n] of asked) if (!EVENT_BY_ID[id]?.repeatable && EVENT_BY_ID[id]?.recursFrom === undefined) expect(n, id).toBe(1);
     }
   });
 

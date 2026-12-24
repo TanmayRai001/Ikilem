@@ -1,3 +1,4 @@
+import { withReturns } from './library/returns';
 import type { FollowUp, LastingSpec, LifeEventDef, ResponseOption, Scenario } from './types';
 import { LASTING_KEYS } from './effects';
 import { SKIP_EVENT } from '../types';
@@ -54,7 +55,7 @@ export const EVENT_LIBRARY: LifeEventDef[] = [
   ...since(3, [...CHILDHOOD_EVENTS, ...LATER_EVENTS]),
   ...since(4, [...RELATIONSHIP_SCENARIOS, ...MONEY_SCENARIOS, ...WORK_SCENARIOS, ...FAMILY_SOCIAL_SCENARIOS, ...WORLD_SCENARIOS]),
   ...since(5, [...PEOPLE_SCENARIOS, ...AMBITION_SCENARIOS]),
-].map(withScenarios);
+].map(withScenarios).map(withReturns);
 
 export const EVENT_BY_ID: Record<string, LifeEventDef> = Object.fromEntries(EVENT_LIBRARY.map((e) => [e.id, e]));
 

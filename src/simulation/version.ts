@@ -11,5 +11,5 @@
  * The regression fixtures in __tests__/progression.test.ts pin exact outcomes for
  * known seeds; update them (and bump ENGINE_VERSION) only on purpose.
  */
-export const ENGINE_VERSION = '5.1.0'; // 5.1: library v6 damps clusters of major misfortunes (v5 and earlier replay unchanged). 5.0: 5.0: persistent people, causality, ambitions, ordinary years, extended world, controls (library v5; v4 replays unchanged)
-export const LIBRARY_VERSION = 6;
+export const ENGINE_VERSION = '5.2.0'; // 5.2: library v7 lets dilemma archetypes return later in life with new circumstances (v6 and earlier replay unchanged). 5.1: library v6 damps clusters of major misfortunes (v5 and earlier replay unchanged). 5.0: 5.0: persistent people, causality, ambitions, ordinary years, extended world, controls (library v5; v4 replays unchanged)
+export const LIBRARY_VERSION = 7;
