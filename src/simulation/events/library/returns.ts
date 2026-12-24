@@ -2,6 +2,7 @@ import { clamp } from '../../math';
 import { setTrack } from '../../careers';
 import type { LifeEventDef, Scenario } from '../types';
 import { option, t, together } from './helpers';
+import { RETURNS_V8 } from './returns-v8';
 
 /**
  * Library v7: archetypes that can come back later in life, with new
@@ -130,9 +131,16 @@ export const RETURNS: Record<string, Return> = {
   'support-relative': { cooldown: 6, scenarios: [] },
 };
 
-/** Adds the v7 return scenarios and recursion to an archetype, if it has any. */
+const RETURNS_BY_VERSION: [number, Record<string, Return>][] = [
+  [RECURS_FROM, RETURNS],
+  [8, RETURNS_V8],
+];
+
+/** Adds recursion and return scenarios to an archetype, if it has any, from the library version they arrived in. */
 export function withReturns(def: LifeEventDef): LifeEventDef {
-  const r = RETURNS[def.id];
-  if (!r) return def;
-  return { ...def, recursFrom: RECURS_FROM, cooldown: r.cooldown, scenarios: [...(def.scenarios ?? []), ...r.scenarios] };
+  for (const [version, returns] of RETURNS_BY_VERSION) {
+    const r = returns[def.id];
+    if (r) return { ...def, recursFrom: version, cooldown: r.cooldown, scenarios: [...(def.scenarios ?? []), ...r.scenarios.map((sc) => ({ ...sc, since: version }))] };
+  }
+  return def;
 }
