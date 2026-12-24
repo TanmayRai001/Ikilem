@@ -1,3 +1,4 @@
+import { withReturns } from './library/returns';
 import type { FollowUp, LastingSpec, LifeEventDef, ResponseOption, Scenario } from './types';
 import { LASTING_KEYS } from './effects';
 import { SKIP_EVENT } from '../types';
@@ -54,7 +55,7 @@ export const EVENT_LIBRARY: LifeEventDef[] = [
   ...since(3, [...CHILDHOOD_EVENTS, ...LATER_EVENTS]),
   ...since(4, [...RELATIONSHIP_SCENARIOS, ...MONEY_SCENARIOS, ...WORK_SCENARIOS, ...FAMILY_SOCIAL_SCENARIOS, ...WORLD_SCENARIOS]),
   ...since(5, [...PEOPLE_SCENARIOS, ...AMBITION_SCENARIOS]),
-].map(withScenarios);
+].map(withScenarios).map(withReturns);
 
 export const EVENT_BY_ID: Record<string, LifeEventDef> = Object.fromEntries(EVENT_LIBRARY.map((e) => [e.id, e]));
 
@@ -100,9 +101,15 @@ export function validateLibrary(library: LifeEventDef[] = EVENT_LIBRARY): string
     if (!e.scenarios?.length) problems.push(`${e.id}: no scenarios`);
     checkFollowUps(e.id, e.followUps);
     checkLasting(e.id, e.lasting);
+    if (e.recursFrom !== undefined) {
+      if (!Number.isInteger(e.recursFrom) || e.recursFrom < 1 || e.recursFrom > LIBRARY_VERSION) problems.push(`${e.id}: recursFrom ${e.recursFrom} is outside 1..${LIBRARY_VERSION}`);
+      if ((e.scenarios ?? []).filter((x) => x.dilemma && x.dilemma.ask !== false).length < 2) problems.push(`${e.id}: recursFrom needs at least two dilemma scenarios, one to return with`);
+    }
     if (e.response) checkOptions(`${e.id}/response`, e.response.options);
     const scIds = new Set<string>();
     for (const sc of e.scenarios ?? []) {
+      const scSince = sc.since ?? 1;
+      if (!Number.isInteger(scSince) || scSince < 1 || scSince > LIBRARY_VERSION) problems.push(`${e.id}/${sc.id}: library version ${scSince} is outside 1..${LIBRARY_VERSION}`);
       if (scIds.has(sc.id)) problems.push(`${e.id}: duplicate scenario ${sc.id}`);
       scIds.add(sc.id);
       checkFollowUps(`${e.id}/${sc.id}`, sc.followUps);

@@ -115,6 +115,8 @@ export interface ScenarioDilemma {
  */
 export interface Scenario {
   id: string;
+  /** Library version this scenario arrived in; older simulations never draw it (default 1). */
+  since?: number;
   when?(s: LifeState, ctx: SimContext): boolean;
   weight?(s: LifeState, ctx: SimContext): number;
   text: TextFn;
@@ -165,6 +167,12 @@ export interface LifeEventDef {
   scenarios?: Scenario[];
   /** May happen again with an unused scenario, at a diminishing rate. Default: once per life if it has a dilemma. */
   repeatable?: boolean;
+  /**
+   * From this library version on, a dilemma archetype may return later in life
+   * (after its cooldown) with a scenario it has not used yet, so it needs return
+   * scenarios written for the later circumstances. Older versions keep it once per life.
+   */
+  recursFrom?: number;
   /** Life milestones (end of school) happen whenever eligible, outside caps and pacing. */
   milestone?: boolean;
   effects?: EffectSpec;

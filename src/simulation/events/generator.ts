@@ -36,6 +36,8 @@ const CAPS: Record<EventFrequency, { major: number; notable: number; minor: numb
 const FREQUENCY: Record<EventFrequency, number> = { quiet: 0.65, balanced: 1, eventful: 1.45 };
 /** Years between dilemmas the generator aims for; dilemmas become likelier the longer it has been. */
 const DILEMMA_SPACING: Record<EventFrequency, number> = { quiet: 4, balanced: 2.5, eventful: 1.6 };
+/** Returning archetypes keep most of their odds: their return scenarios are written for it (library v7). */
+const RECUR_DECAY = 0.9;
 const DEFAULT_COOLDOWN = { minor: 3, notable: 6, major: 10 } as const;
 /** Library v6: a misfortune this soon after others is less likely, so bad luck rarely piles up (risk R4). */
 const HARDSHIP_WINDOW = 10;
@@ -70,7 +72,7 @@ function shapeFreshness(s: LifeState, shape: string | undefined): number {
 
 /** Scenarios that fit the circumstances and, if they ask something, have not been used in this life. */
 function available(def: LifeEventDef, s: LifeState, ctx: SimContext): Scenario[] {
-  const fit = (def.scenarios ?? []).filter((sc) => sc.when?.(s, ctx) ?? true);
+  const fit = (def.scenarios ?? []).filter((sc) => (sc.since ?? 1) <= ctx.libraryVersion && (sc.when?.(s, ctx) ?? true));
   const unused = fit.filter((sc) => !s.history.signatures.includes(sig(def, sc)));
   // A dilemma is never served twice. Purely narrative variants may be reused once all are used.
   const dilemmaFree = unused.length ? unused : fit.filter((sc) => !asks(def, sc));
@@ -102,7 +104,8 @@ export function rollLifeEvents(ctx: SimContext, decisions: DecisionMap): Generat
     const last = s.flags[`ev:${def.id}`];
     if (last !== undefined && s.age - last < (def.cooldown ?? DEFAULT_COOLDOWN[def.magnitude])) continue;
     const dilemmaArchetype = hasDilemma(def);
-    if (count > 0 && dilemmaArchetype && !def.repeatable) continue; // no repeated dilemmas
+    const recurs = def.recursFrom !== undefined && ctx.libraryVersion >= def.recursFrom;
+    if (count > 0 && dilemmaArchetype && !def.repeatable && !recurs) continue; // no repeated dilemmas (unless it may return with new circumstances)
     if (!def.milestone && (disabled.has(themeOfDef(def)) || excluded(def))) continue; // user controls: never a penalty, it simply does not happen
     if (!def.eligible(s, ctx)) continue;
     const scenarios = available(def, s, ctx);
@@ -124,7 +127,7 @@ export function rollLifeEvents(ctx: SimContext, decisions: DecisionMap): Generat
         const load = h.hardships.reduce((sum, x) => (s.age - x.age < HARDSHIP_WINDOW ? sum + x.load : sum), 0);
         p /= 1 + HARDSHIP_DAMPING * load;
       }
-      if (count > 0) p *= powInt(dilemmaArchetype ? 0.35 : 0.5, count); // archetypes recur only rarely
+      if (count > 0) p *= powInt(dilemmaArchetype ? (recurs ? RECUR_DECAY : 0.35) : 0.5, count); // archetypes recur only rarely, unless written to return
       const lastCat = h.categories[def.category];
       if (lastCat !== undefined) p *= s.age - lastCat <= 1 ? 0.6 : s.age - lastCat <= 2 ? 0.8 : 1; // variety of life areas
       const asking = scenarios.filter((sc) => asks(def, sc));

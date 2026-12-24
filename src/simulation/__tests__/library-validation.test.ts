@@ -27,6 +27,15 @@ describe('event library validation', () => {
     expect(problems({ ages: [40, 20] }).join()).toMatch(/bad age range/);
   });
 
+  it('checks recursion and scenario versions', () => {
+    const sc = EVENT_BY_ID['career-pivot'].scenarios![0];
+    const two = [sc, { ...sc, id: 'second' }];
+    expect(problems({ scenarios: two, recursFrom: 1 })).toEqual([]);
+    expect(problems({ scenarios: two, recursFrom: 99 }).join()).toMatch(/recursFrom/);
+    expect(problems({ scenarios: [sc], recursFrom: 1 }).join()).toMatch(/second dilemma scenario|at least two dilemma/);
+    expect(problems({ scenarios: [{ ...sc, since: 99 }, sc] }).join()).toMatch(/library version/);
+  });
+
   it('rejects broken follow-ups and lasting effects', () => {
     expect(problems({ followUps: [{ id: 'no-such-event', factor: 2, years: 2 }] }).join()).toMatch(/unknown follow-up/);
     expect(problems({ followUps: [{ id: 'loneliness', factor: 0, years: 2 }] }).join()).toMatch(/positive factor/);
