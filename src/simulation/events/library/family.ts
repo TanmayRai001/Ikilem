@@ -70,7 +70,8 @@ export const FAMILY_EVENTS: LifeEventDef[] = [
     photo: ['family-embrace', 'portrait-profile'],
     once: true,
     eligible: (s) => s.caregiving < 30,
-    weight: (s) => 0.008 + Math.max(0, s.age - 38) * 0.0012,
+    // Rarer from library v9, whose faster pace would otherwise bring it to most lives.
+    weight: (s, c) => (0.008 + Math.max(0, s.age - 38) * 0.0012) * (c.libraryVersion >= 9 ? 0.7 : 1),
     text: () => ({ title: 'A parent needs care', detail: 'After a fall, their mother can no longer live alone. Someone has to decide what happens next.' }),
     followUps: [{ id: 'burnout-spiral', factor: 1.5, years: 4 }],
     response: {
