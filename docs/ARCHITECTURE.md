@@ -523,6 +523,8 @@ Same character + seed + library version + engine version + decisions + progress 
 
 > `scripts/e2e-skip-event.mjs` (`npm run test:e2e`, CI workflow `e2e.yml`) drives the real app in Chromium on desktop and iPhone 13: it skips a sensitive event from the timeline and checks it is gone, stored as the skip marker and still gone after a reload.
 >
+> CI regenerates the seed variety report on every run (`npm run report`), shows its headline numbers in the job summary and uploads `docs/SEED_REPORT.md` as the `seed-variety-report` artifact.
+>
 > `properties.test.ts` generates cases from a seeded `Rng` (no extra dependency): random profiles, library versions, frequencies and controls, with every dilemma answered at random. Failures name their case number and reproduce exactly.
 
 | Level | What | Status |
