@@ -1711,3 +1711,11 @@
 .speed option {
   background: #12110f;
 }
+
+.reviseNote {
+  margin: 14px 0 0;
+  max-width: 52ch;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--ivory-3);
+}
