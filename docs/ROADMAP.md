@@ -18,11 +18,11 @@ Work is done one item at a time: an issue, a branch with small focused commits, 
 - [x] Keyboard and screen-reader support for the cause-and-effect graph (#27)
 - [x] Cause-and-effect graph reads top to bottom on narrow screens (#29)
 - [x] Ten more archetypes return later in life, library v8; lives under way keep their library after an update (#31)
+- [x] Faster pace of decisions, about 17 a life, library v9 (#33)
 
 ## Next
 
 Content (small batches, each with tests)
-- [ ] Decide the pace of decisions (owner): lives average 14.8 against a target of ~20, and more content no longer moves it because `dilemmaPressure` in `generator.ts` spaces decisions out. Measured on 150 lives: a slope of 1 (cap 5) gives 16.0, a slope of 2 (cap 8) gives 17.3
 - [ ] Five new event archetypes with scenarios: later life
 - [ ] Five new event archetypes with scenarios: early adulthood
 - [ ] Five new event archetypes with scenarios: work and money

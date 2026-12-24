@@ -303,7 +303,8 @@ export const FAMILY_SOCIAL_SCENARIOS: LifeEventDef[] = [
     photo: ['solitude-house', 'lake-cabin', 'solitude-sea'],
     once: true,
     eligible: (s) => !!s.home,
-    weight: () => 0.03,
+    // Rarer from library v9, whose faster pace would otherwise bring it to most lives.
+    weight: (_s, c) => 0.03 * (c.libraryVersion >= 9 ? 0.6 : 1),
     scenarios: [
       {
         id: 'too-big',
