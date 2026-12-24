@@ -15,12 +15,12 @@ Work is done one item at a time: an issue, a branch with small focused commits, 
 - [x] Revising a decision discards later decisions in that life (M6) (#21)
 - [x] Publish the seed variety report as a CI artifact (#23)
 - [x] Recurring dilemmas keyed by age, so an archetype can return with new circumstances (M2): mechanism and six archetypes, library v7 (#25)
+- [x] Keyboard and screen-reader support for the cause-and-effect graph (#27)
 
 ## Next
 Quality and safety
 
 Product
-- [ ] Keyboard and screen-reader support for the cause-and-effect graph
 - [ ] Better cause-and-effect graph on narrow screens (zoom or vertical layout)
 
 Content (small batches, each with tests)
