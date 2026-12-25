@@ -4,13 +4,13 @@
 
 **One person, two lives.** A seed-driven life simulator that runs the same character twice, from birth to 80, and shows where they drift apart.
 
-[![CI](https://github.com/TanmayRai001/Ikilem/actions/workflows/ci.yml/badge.svg)](https://github.com/TanmayRai001/Ikilem/actions/workflows/ci.yml)
+[![CI](https://github.com/definitelynot-tanmay/Ikilem/actions/workflows/ci.yml/badge.svg)](https://github.com/definitelynot-tanmay/Ikilem/actions/workflows/ci.yml)
 <img src="https://img.shields.io/badge/React%2019-20232a?style=flat-square&logo=react&logoColor=white" alt="React 19">
 <img src="https://img.shields.io/badge/TypeScript-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
 <img src="https://img.shields.io/badge/Vite-646cff?style=flat-square&logo=vite&logoColor=white" alt="Vite">
 <img src="https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=threedotjs&logoColor=white" alt="Three.js">
 
-**[Open the live demo →](https://tanmayrai001.github.io/Ikilem/)**
+**[Open the live demo →](https://definitelynot-tanmay.github.io/Ikilem/)**
 
 <img src="docs/screenshots/simulation.jpg" alt="Two lives compared on the timeline at age 35" width="100%">
 
