@@ -10,6 +10,8 @@
 <img src="https://img.shields.io/badge/Vite-646cff?style=flat-square&logo=vite&logoColor=white" alt="Vite">
 <img src="https://img.shields.io/badge/Three.js-000000?style=flat-square&logo=threedotjs&logoColor=white" alt="Three.js">
 
+**[Open the live demo →](https://tanmayrai001.github.io/Ikilem/)**
+
 <img src="docs/screenshots/simulation.jpg" alt="Two lives compared on the timeline at age 35" width="100%">
 
 </div>
