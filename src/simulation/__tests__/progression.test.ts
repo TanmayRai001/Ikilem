@@ -101,6 +101,12 @@ describe('annual progression', () => {
 describe('reproducibility and versioning', () => {
   // Regression fixtures: if these change, outcomes changed. Update only on purpose and bump ENGINE_VERSION.
   const FIXTURES: Record<string, string> = {
+    'FIXTURE-ONE': '80-m7xb9e',
+    'FIXTURE-TWO': '80-1k8put1',
+    'FIXTURE-THREE': '80-yxdru2',
+  };
+  // As pinned under library v9.
+  const FIXTURES_V9: Record<string, string> = {
     'FIXTURE-ONE': '80-1nayawm',
     'FIXTURE-TWO': '80-eof93u',
     'FIXTURE-THREE': '80-8437vv',
@@ -135,7 +141,8 @@ describe('reproducibility and versioning', () => {
     for (const [seed, fp] of Object.entries(FIXTURES_V6)) expect(fingerprint(simulatePair(DEFAULT_PROFILE, { ...S(seed), libraryVersion: 6 }, { A: AUTO, B: AUTO }))).toBe(fp);
     for (const [seed, fp] of Object.entries(FIXTURES_V7)) expect(fingerprint(simulatePair(DEFAULT_PROFILE, { ...S(seed), libraryVersion: 7 }, { A: AUTO, B: AUTO }))).toBe(fp);
     for (const [seed, fp] of Object.entries(FIXTURES_V8)) expect(fingerprint(simulatePair(DEFAULT_PROFILE, { ...S(seed), libraryVersion: 8 }, { A: AUTO, B: AUTO }))).toBe(fp);
-    expect(ENGINE_VERSION).toBe('5.4.0');
+    for (const [seed, fp] of Object.entries(FIXTURES_V9)) expect(fingerprint(simulatePair(DEFAULT_PROFILE, { ...S(seed), libraryVersion: 9 }, { A: AUTO, B: AUTO }))).toBe(fp);
+    expect(ENGINE_VERSION).toBe('5.5.0');
   });
 
   it('a simulation saved on an older library version never sees newer events', () => {
