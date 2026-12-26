@@ -174,7 +174,7 @@ export const LATER_LIFE_EVENTS: LifeEventDef[] = [
         text: () => ({ title: 'Their child wants to talk about "the future"', detail: 'There are leaflets on the table: a flat with a warden, an annexe, a form about who decides if they cannot. Everyone is being very careful with their voices.' }),
         dilemma: {
           shape: 'who-decides',
-          prompt: 'How do they take it?',
+          prompt: 'How do they answer the leaflets?',
           options: [
             option({ id: 'plan', label: 'Fill in the forms together', summary: 'Decide now, while it is theirs to decide.', possibilities: ['A weight lifted from everyone', 'A sobering afternoon'], affinity: (s) => t(s.traits.discipline) * 50 + t(s.traits.empathy) * 30, effects: { savings: -900, stats: { family: 7, stress: -4 } } }),
             option({ id: 'own-list', label: 'Write their own list of conditions', summary: 'A window, a garden, and no singing.', possibilities: ['Being heard', 'A list nobody can meet'], affinity: (s) => t(s.traits.independence) * 60, effects: { stats: { independence: 3, family: 3 } } }),
