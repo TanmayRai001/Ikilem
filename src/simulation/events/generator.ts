@@ -36,8 +36,8 @@ const CAPS: Record<EventFrequency, { major: number; notable: number; minor: numb
 const FREQUENCY: Record<EventFrequency, number> = { quiet: 0.65, balanced: 1, eventful: 1.45 };
 /** Years between dilemmas the generator aims for; dilemmas become likelier the longer it has been. */
 const DILEMMA_SPACING: Record<EventFrequency, number> = { quiet: 4, balanced: 2.5, eventful: 1.6 };
-/** How fast that likelihood climbs per year past the spacing, and where it stops. Library v9 raised the pace (~15 to ~17 decisions a life). */
-const DILEMMA_PRESSURE = { before9: { slope: 0.5, max: 3 }, from9: { slope: 2, max: 8 } } as const;
+/** How fast that likelihood climbs per year past the spacing, and where it stops. Library v9 raised the pace (~15 to ~17 decisions a life); v11 eased it so that new events do not push it past 17. */
+const DILEMMA_PRESSURE = { before9: { slope: 0.5, max: 3 }, from9: { slope: 2, max: 8 }, from11: { slope: 1, max: 5 } } as const;
 /** Returning archetypes keep most of their odds: their return scenarios are written for it (library v7). */
 const RECUR_DECAY = 0.9;
 const DEFAULT_COOLDOWN = { minor: 3, notable: 6, major: 10 } as const;
@@ -95,7 +95,7 @@ export function rollLifeEvents(ctx: SimContext, decisions: DecisionMap): Generat
   const chaos = { low: 0.6, normal: 1, high: 1.5 }[ctl.unpredictability ?? 'normal'];
   const disabled = new Set(ctl.disabledThemes ?? []);
   const excluded = (def: LifeEventDef) => sensitiveTags(def.id).some((tag) => ctl.sensitive?.[tag] === 'exclude');
-  const pressure = ctx.libraryVersion >= 9 ? DILEMMA_PRESSURE.from9 : DILEMMA_PRESSURE.before9;
+  const pressure = ctx.libraryVersion >= 11 ? DILEMMA_PRESSURE.from11 : ctx.libraryVersion >= 9 ? DILEMMA_PRESSURE.from9 : DILEMMA_PRESSURE.before9;
   const dilemmaPressure = sinceDilemma < 1 ? 0.15 : sinceDilemma < spacing ? 0.5 : Math.min(pressure.max, 1 + pressure.slope * (sinceDilemma - spacing));
 
   const fired: { def: LifeEventDef; score: number; boosts: ReturnType<typeof oddsFor> }[] = [];

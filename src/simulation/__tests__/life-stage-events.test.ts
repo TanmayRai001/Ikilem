@@ -4,8 +4,8 @@ import { EVENT_LIBRARY } from '../events/registry';
 import { DEFAULT_PROFILE } from '../profile';
 import { LIBRARY_VERSION } from '../version';
 
-/** The content batches written for one stage of life: later life (library v10). */
-const BATCHES = [{ version: 10, name: 'later life', ages: [58, 80] }] as const;
+/** The content batches written for one stage of life: later life (library v10) and early adulthood (v11). */
+const BATCHES = [{ version: 10, name: 'later life', ages: [58, 80] }, { version: 11, name: 'early adulthood', ages: [18, 32] }] as const;
 const lives = Array.from({ length: 200 }, (_, i) => simulateLife(DEFAULT_PROFILE, { masterSeed: `STAGE-${i}`, libraryVersion: LIBRARY_VERSION }, 'A', { '*': 'auto' }));
 
 for (const { version, name, ages } of BATCHES)
