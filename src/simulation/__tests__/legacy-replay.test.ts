@@ -22,6 +22,7 @@ const GOLDEN: Record<number, Record<string, string>> = {
   7: { 'LEGACY-ONE': '80-1s3pzzg', 'LEGACY-TWO': '80-17kj75w', 'LEGACY-THREE': '80-xo5s2w', 'LEGACY-FOUR': '80-bxw6bn' },
   8: { 'LEGACY-ONE': '80-paw7e3', 'LEGACY-TWO': '80-1rmtrhr', 'LEGACY-THREE': '80-xo5s2w', 'LEGACY-FOUR': '80-1nalxpy' },
   9: { 'LEGACY-ONE': '80-1r10yoz', 'LEGACY-TWO': '80-zitezs', 'LEGACY-THREE': '80-xyiglv', 'LEGACY-FOUR': '80-1o0h06w' },
+  10: { 'LEGACY-ONE': '80-3o6rmg', 'LEGACY-TWO': '80-bsbw6a', 'LEGACY-THREE': '80-k3e35l', 'LEGACY-FOUR': '80-2phbnz' },
 };
 
 const auto = { A: { '*': 'auto' }, B: { '*': 'auto' } } as const;

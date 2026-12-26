@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EVENT_BY_ID, validateLibrary } from '../events/registry';
+import { EVENT_BY_ID, EVENT_LIBRARY, validateLibrary } from '../events/registry';
 import { SKIP_EVENT } from '../types';
 import type { LifeEventDef } from '../events/types';
 
@@ -25,6 +25,16 @@ describe('event library validation', () => {
     expect(problems({ since: 99 }).join()).toMatch(/library version/);
     expect(problems({ ages: [90, 95] }).join()).toMatch(/never overlaps/);
     expect(problems({ ages: [40, 20] }).join()).toMatch(/bad age range/);
+  });
+
+  it('never words two questions the same way', () => {
+    const seen = new Map<string, string>();
+    for (const d of EVENT_LIBRARY)
+      for (const [where, prompt] of [[`${d.id}/response`, d.response?.prompt], ...(d.scenarios ?? []).map((s) => [`${d.id}/${s.id}`, s.dilemma?.prompt])] as [string, unknown][]) {
+        if (typeof prompt !== 'string') continue;
+        expect(seen.get(prompt), `${where} repeats "${prompt}"`).toBeUndefined();
+        seen.set(prompt, where);
+      }
   });
 
   it('checks recursion and scenario versions', () => {
