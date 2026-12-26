@@ -19,11 +19,11 @@ Work is done one item at a time: an issue, a branch with small focused commits, 
 - [x] Cause-and-effect graph reads top to bottom on narrow screens (#29)
 - [x] Ten more archetypes return later in life, library v8; lives under way keep their library after an update (#31)
 - [x] Faster pace of decisions, about 17 a life, library v9 (#33)
+- [x] Five new event archetypes with scenarios: later life, library v10 (#35)
 
 ## Next
 
 Content (small batches, each with tests)
-- [ ] Five new event archetypes with scenarios: later life
 - [ ] Five new event archetypes with scenarios: early adulthood
 - [ ] Five new event archetypes with scenarios: work and money
 - [ ] Narrative variants for archetypes that still have only one wording
